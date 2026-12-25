@@ -8,13 +8,10 @@ from numpy import log, log10, ndarray
 from pandas.api.extensions import register_dataframe_accessor
 from pandas.errors import PerformanceWarning
 from pandas import DataFrame, Series
-from pandas import options as pd_options
 from tqdm import tqdm
 
 from pandas_ta._typing import * # noqa: F403
 from pandas_ta import *  # noqa: F403
-# Recommended moving forward to Pandas 3
-pd_options.mode.copy_on_write = True
 
 
 
@@ -67,6 +64,15 @@ class AnalysisIndicators(object):
         v_dataframe(obj)
         self._df = obj
         self._last_run = get_time(self._exchange, to_string=True)
+
+    @classmethod
+    def from_arrow(cls, data) -> DataFrame:
+        """Build a pandas DataFrame from any Arrow PyCapsule-compatible object.
+
+        Uses pandas 3.0's zero-copy ``DataFrame.from_arrow()`` interface for
+        interoperability with Polars, DuckDB, and PyArrow tables.
+        """
+        return DataFrame.from_arrow(data)
 
 
     # DataFrame Behavioral Methods
@@ -235,7 +241,6 @@ class AnalysisIndicators(object):
         df = self._df
         if isinstance(result, DataFrame):
             simplefilter(action="ignore", category=PerformanceWarning)
-            pd_options.mode.chained_assignment = None
 
             # Rename the columns if kwargs["col_names"]
             if "col_names" in kwargs and isinstance(kwargs["col_names"], tuple):
@@ -871,390 +876,23 @@ class AnalysisIndicators(object):
     #     return version
 
 
-    # Public DataFrame Methods: Indicators and Utilities
-    # Candles
-    def cdl_pattern(self, name: str = "all", offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cdl_pattern(open_=open_, high=high, low=low, close=close, name=name, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cdl_z(self, full=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cdl_z(open_=open_, high=high, low=low, close=close, full=full, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ha(self, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ha(open_=open_, high=high, low=low, close=close, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Cycles
-    def ebsw(self, close=None, length=None, bars=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ebsw(close=close, length=length, bars=bars, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def reflex(self, close=None, length=None, smooth=None, alpha=None, pi=None, sqrt2=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = reflex(close=close, length=length, smooth=smooth, alpha=alpha, pi=pi, sqrt2=sqrt2, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Momentum
-    def adaptive_rsi(self, length=None, fast=None, slow=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = adaptive_rsi(close=close, length=length, fast=fast, slow=slow, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ao(self, fast=None, slow=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = ao(high=high, low=low, fast=fast, slow=slow, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def apo(self, fast=None, slow=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = apo(close=close, fast=fast, slow=slow, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def bias(self, length=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = bias(close=close, length=length, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def bop(self, percentage=False, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = bop(open_=open_, high=high, low=low, close=close, percentage=percentage, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def brar(self, length=None, scalar=None, drift=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = brar(open_=open_, high=high, low=low, close=close, length=length, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cci(self, length=None, c=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cci(high=high, low=low, close=close, length=length, c=c, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cfo(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cfo(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cg(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cg(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cmo(self, length=None, scalar=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cmo(close=close, length=length, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def coppock(self, length=None, fast=None, slow=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = coppock(close=close, length=length, fast=fast, slow=slow, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def crsi(self, rsi_length=None, streak_length=None, rank_length=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = crsi(close=close, rsi_length=rsi_length, streak_length=streak_length, rank_length=rank_length, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cti(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cti(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def dm(self, drift=None, offset=None, mamode=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = dm(high=high, low=low, drift=drift, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def er(self, length=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = er(close=close, length=length, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def eri(self, length=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = eri(high=high, low=low, close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def exhc(self, length=None, cap=None, asint=None, show_all=None, nozeros=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = exhc(close=close, length=length, cap=cap, asint=asint, show_all=show_all, nozeros=nozeros, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def fisher(self, length=None, signal=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = fisher(high=high, low=low, length=length, signal=signal, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def inertia(self, length=None, rvi_length=None, scalar=None, refined=None, thirds=None, mamode=None, drift=None, offset=None, **kwargs):
+    # Public DataFrame Methods: Special wrappers only.
+    # Standard indicators are bound dynamically via @register_indicator.
+    def inertia(self, length=None, rvi_length=None, scalar=None, refined=None, thirds=None, drift=None, mamode=None, offset=None, **kwargs):
         close = self._get_column(kwargs.pop("close", "close"))
         if refined is not None or thirds is not None:
             high = self._get_column(kwargs.pop("high", "high"))
             low = self._get_column(kwargs.pop("low", "low"))
-            result = inertia(close=close, high=high, low=low, length=length, rvi_length=rvi_length, scalar=scalar, refined=refined, thirds=thirds, mamode=mamode, drift=drift, offset=offset, **kwargs)
+            result = inertia(close=close, high=high, low=low, length=length, rvi_length=rvi_length, scalar=scalar, refined=refined, thirds=thirds, drift=drift, mamode=mamode, offset=offset, **kwargs)
         else:
-            result = inertia(close=close, length=length, rvi_length=rvi_length, scalar=scalar, refined=refined, thirds=thirds, mamode=mamode, drift=drift, offset=offset, **kwargs)
-
-        return self._post_process(result, **kwargs)
-
-    def kdj(self, length=None, signal=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = kdj(high=high, low=low, close=close, length=length, signal=signal, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def kst(self, roc1=None, roc2=None, roc3=None, roc4=None, sma1=None, sma2=None, sma3=None, sma4=None, signal=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = kst(close=close, roc1=roc1, roc2=roc2, roc3=roc3, roc4=roc4, sma1=sma1, sma2=sma2, sma3=sma3, sma4=sma4, signal=signal, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def macd(self, fast=None, slow=None, signal=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = macd(close=close, fast=fast, slow=slow, signal=signal, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def mom(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = mom(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pgo(self, length=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = pgo(high=high, low=low, close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ppo(self, fast=None, slow=None, scalar=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ppo(close=close, fast=fast, slow=slow, scalar=scalar, mamode=mamode, offset=offset, **kwargs)
+            result = inertia(close=close, length=length, rvi_length=rvi_length, scalar=scalar, refined=refined, thirds=thirds, drift=drift, mamode=mamode, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
     def psl(self, open_=None, length=None, scalar=None, drift=None, offset=None, **kwargs):
         if open_ is not None:
             open_ = self._get_column(kwargs.pop("open", "open"))
-
         close = self._get_column(kwargs.pop("close", "close"))
         result = psl(close=close, open_=open_, length=length, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def qqe(self, length=None, smooth=None, factor=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = qqe(close=close, length=length, smooth=smooth, factor=factor, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def roc(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = roc(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rsi(self, length=None, scalar=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rsi(close=close, length=length, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rsx(self, length=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rsx(close=close, length=length, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rvgi(self, length=None, swma_length=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rvgi(open_=open_, high=high, low=low, close=close, length=length, swma_length=swma_length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def slope(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = slope(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def smc(self, abr_length=None, close_length=None, vol_length=None, percent=None, vol_ratio=None, asint=None, mamode=None, talib=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = smc(open_=open_, high=high, low=low, close=close, abr_length=abr_length, close_length=close_length, vol_length=vol_length, percent=percent, vol_ratio=vol_ratio, asint=asint, mamode=mamode, talib=talib, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def smi(self, fast=None, slow=None, signal=None, scalar=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = smi(close=close, fast=fast, slow=slow, signal=signal, scalar=scalar, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def squeeze(self, bb_length=None, bb_std=None, kc_length=None, kc_scalar=None, mom_length=None, mom_smooth=None, use_tr=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = squeeze(high=high, low=low, close=close, bb_length=bb_length, bb_std=bb_std, kc_length=kc_length, kc_scalar=kc_scalar, mom_length=mom_length, mom_smooth=mom_smooth, use_tr=use_tr, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def squeeze_pro(self, bb_length=None, bb_std=None, kc_length=None, kc_scalar_wide=None, kc_scalar_normal=None, kc_scalar_narrow=None, mom_length=None, mom_smooth=None, use_tr=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = squeeze_pro(high=high, low=low, close=close, bb_length=bb_length, bb_std=bb_std, kc_length=kc_length, kc_scalar_wide=kc_scalar_wide, kc_scalar_normal=kc_scalar_normal, kc_scalar_narrow=kc_scalar_narrow, mom_length=mom_length, mom_smooth=mom_smooth, use_tr=use_tr, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def stc(self, tclength=None, ma1=None, ma2=None, osc=None, fast=None, slow=None, factor=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = stc(close=close, tclength=tclength, ma1=ma1, ma2=ma2, osc=osc, fast=fast, slow=slow, factor=factor, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def stoch(self, k=None, d=None, smooth_k=None, mamode=None, talib=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = stoch(high=high, low=low, close=close, k=k, d=d, smooth_k=smooth_k, mamode=mamode, talib=talib, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def stochf(self, k=None, d=None, mamode=None, talib=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = stochf(high=high, low=low, close=close, k=k, d=d, mamode=mamode, talib=talib, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def stochrsi(self, length=None, rsi_length=None, k=None, d=None, mamode=None, talib=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = stochrsi(high=high, low=low, close=close, length=length, rsi_length=rsi_length, k=k, d=d, mamode=mamode, talib=talib, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def tmo(self, tmo_length=None, calc_length=None, smooth_length=None, mamode=None, compute_momentum=False, normalize_signal=False, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = tmo(open_=open_, close=close, tmo_length=tmo_length, calc_length=calc_length, smooth_length=smooth_length, mamode=mamode, compute_momentum=compute_momentum, normalize_signal=normalize_signal, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def trix(self, length=None, signal=None, scalar=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = trix(close=close, length=length, signal=signal, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def tsi(self, fast=None, slow=None, drift=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = tsi(close=close, fast=fast, slow=slow, drift=drift, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ultimate_rsi(self, length=None, ma_type1=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ultimate_rsi(close=close, length=length, ma_type1=ma_type1, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def uo(self, fast=None, medium=None, slow=None, fast_w=None, medium_w=None, slow_w=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = uo(high=high, low=low, close=close, fast=fast, medium=medium, slow=slow, fast_w=fast_w, medium_w=medium_w, slow_w=slow_w, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def willr(self, length=None, percentage=True, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = willr(high=high, low=low, close=close, length=length, percentage=percentage, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Overlap
-    def alligator(self, jaw=None, teeth=None, lips=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = alligator(close=close, jaw=jaw, teeth=teeth, lips=lips, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def alma(self, length=None, sigma=None, distribution_offset=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = alma(close=close, length=length, sigma=sigma, distribution_offset=distribution_offset, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def dema(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = dema(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ema(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ema(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def fwma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = fwma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def kfma(self, process_noise=None, measurement_noise=None, tick_size=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = kfma(close=close, process_noise=process_noise, measurement_noise=measurement_noise, tick_size=tick_size, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def hilo(self, high_length=None, low_length=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = hilo(high=high, low=low, close=close, high_length=high_length, low_length=low_length, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def hl2(self, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = hl2(high=high, low=low, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def hlc3(self, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = hlc3(high=high, low=low, close=close, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def hma(self, length=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = hma(close=close, length=length, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def hwma(self, na=None, nb=None, nc=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = hwma(close=close, na=na, nb=nb, nc=nc, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def jma(self, length=None, phase=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = jma(close=close, length=length, phase=phase, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def kama(self, length=None, fast=None, slow=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = kama(close=close, length=length, fast=fast, slow=slow, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
     def ichimoku(self, tenkan=None, kijun=None, senkou=None, include_chikou=True, offset=None, **kwargs):
@@ -1265,222 +903,7 @@ class AnalysisIndicators(object):
         self._add_prefix_suffix(result, **kwargs)
         self._add_prefix_suffix(span, **kwargs)
         self._append(result, **kwargs)
-        # return self._post_process(result, **kwargs), span
         return result, span
-
-    def linreg(self, length=None, offset=None, adjust=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = linreg(close=close, length=length, offset=offset, adjust=adjust, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def mama(self, fastlimit=None, slowlimit=None, prenan=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = mama(close=close, fastlimit=fastlimit, slowlimit=slowlimit, prenan=prenan, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def mcgd(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = mcgd(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def midpoint(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = midpoint(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def midprice(self, length=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = midprice(high=high, low=low, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ohlc4(self, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ohlc4(open_=open_, high=high, low=low, close=close, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pivots(self, method=None, anchor=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = pivots(open_=open_, high=high, low=low, close=close, method=method, anchor=anchor, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pwma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = pwma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rwi(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rwi(high=high, low=low, close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def sinwma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = sinwma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def sma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = sma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def smma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = smma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ssf(self, length=None, everget=None, pi=None, sqrt2=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ssf(close=close, length=length, everget=everget, pi=pi, sqrt2=sqrt2, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ssf3(self, length=None, pi=None, sqrt3=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ssf3(close=close, length=length, pi=pi, sqrt3=sqrt3, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def supertrend(self, length=None, multiplier=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = supertrend(high=high, low=low, close=close, length=length, multiplier=multiplier, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def swma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = swma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def t3(self, length=None, a=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = t3(close=close, length=length, a=a, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def tema(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = tema(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def trima(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = trima(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def vidya(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = vidya(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def wcp(self, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = wcp(high=high, low=low, close=close, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def wma(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = wma(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def zlma(self, length=None, mamode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = zlma(close=close, length=length, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Performance
-    def log_return(self, length=None, cumulative=False, percent=False, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = log_return(close=close, length=length, cumulative=cumulative, percent=percent, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def percent_return(self, length=None, cumulative=False, percent=False, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = percent_return(close=close, length=length, cumulative=cumulative, percent=percent, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def sharpe(self, length=None, risk_free=None, annualize=None, periods=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        from pandas_ta.performance import sharpe
-        result = sharpe(close=close, length=length, risk_free=risk_free, annualize=annualize, periods=periods, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Statistics
-    def entropy(self, length=None, base=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = entropy(close=close, length=length, base=base, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def kurtosis(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = kurtosis(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def mad(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = mad(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def median(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = median(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def quantile(self, length=None, q=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = quantile(close=close, length=length, q=q, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def skew(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = skew(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def stdev(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = stdev(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def tos_stdevall(self, length=None, stds=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = tos_stdevall(close=close, length=length, stds=stds, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def variance(self, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = variance(close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def zscore(self, length=None, std=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = zscore(close=close, length=length, std=std, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Trend
-    def adaptive_adx(self, length=None, fast=None, slow=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = adaptive_adx(high=high, low=low, close=close, length=length, fast=fast, slow=slow, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def adx(self, length=None, lensig=None, mamode=None, scalar=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = adx(high=high, low=low, close=close, length=length, lensig=lensig, mamode=mamode, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
 
     def alphatrend(self, volume=None, src=None, length=None, multiplier=None, threshold=None, lag=None, mamode=None, talib=None, offset=None, **kwargs):
         open_ = self._get_column(kwargs.pop("open", "open"))
@@ -1492,62 +915,11 @@ class AnalysisIndicators(object):
         result = alphatrend(open_=open_, high=high, low=low, close=close, volume=volume, src=src, length=length, multiplier=multiplier, threshold=threshold, lag=lag, mamode=mamode, talib=talib, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def amat(self, fast=None, slow=None, mamode=None, lookback=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = amat(close=close, fast=fast, slow=slow, mamode=mamode, lookback=lookback, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def aroon(self, length=None, scalar=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = aroon(high=high, low=low, length=length, scalar=scalar, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def chop(self, length=None, atr_length=None, ln=None, scalar=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = chop(high=high, low=low, close=close, length=length, atr_length=atr_length, ln=ln, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def cksp(self, p=None, x=None, q=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = cksp(high=high, low=low, close=close, p=p, x=x, q=q, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def decay(self, length=None, mode=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = decay(close=close, length=length, mode=mode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def decreasing(self, length=None, strict=None, asint=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = decreasing(close=close, length=length, strict=strict, asint=asint, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def dpo(self, length=None, centered=True, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = dpo(close=close, length=length, centered=centered, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ht_trendline(self, talib=None, prenan=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ht_trendline(close=close, talib=talib, prenan=prenan, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def increasing(self, length=None, strict=None, asint=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = increasing(close=close, length=length, strict=strict, asint=asint, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
     def long_run(self, fast=None, slow=None, length=None, offset=None, **kwargs):
         if fast is None and slow is None:
             return self._df
-        else:
-            result = long_run(fast=fast, slow=slow, length=length, offset=offset, **kwargs)
-            return self._post_process(result, **kwargs)
+        result = long_run(fast=fast, slow=slow, length=length, offset=offset, **kwargs)
+        return self._post_process(result, **kwargs)
 
     def psar(self, af0=None, af=None, max_af=None, tv=False, offset=None, **kwargs):
         high = self._get_column(kwargs.pop("high", "high"))
@@ -1556,63 +928,23 @@ class AnalysisIndicators(object):
         result = psar(high=high, low=low, close=close, af0=af0, af=af, max_af=max_af, tv=tv, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def qstick(self, length=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = qstick(open_=open_, close=close, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rwi(self, length=None, lensig=None, mamode=None, scalar=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rwi(high=high, low=low, close=close, length=length, lensig=lensig, mamode=mamode, scalar=scalar, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
     def short_run(self, fast=None, slow=None, length=None, offset=None, **kwargs):
         if fast is None and slow is None:
             return self._df
-        else:
-            result = short_run(fast=fast, slow=slow, length=length, offset=offset, **kwargs)
-            return self._post_process(result, **kwargs)
-
-    def supertrend(self, period=None, multiplier=None, mamode=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = supertrend(high=high, low=low, close=close, period=period, multiplier=multiplier, mamode=mamode, drift=drift, offset=offset, **kwargs)
+        result = short_run(fast=fast, slow=slow, length=length, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def trendflex(self, close=None, length=None, smooth=None, alpha=None, pi=None, sqrt2=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = trendflex(close=close, length=length, smooth=smooth, alpha=alpha, pi=pi, sqrt2=sqrt2, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def tsignals(self, trend=None, asbool=None, trend_reset=None, trend_offset=None, offset=None, **kwargs):
+    def tsignals(self, trend=None, asbool=None, trend_reset=None, trade_offset=None, drift=None, offset=None, **kwargs):
         if trend is None:
             return self._df
-        else:
-            result = tsignals(trend, asbool=asbool, trend_offset=trend_offset, trend_reset=trend_reset, offset=offset, **kwargs)
-            return self._post_process(result, **kwargs)
-
-    def vhf(self, length=None, drift=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = vhf(close=close, length=length, drift=drift, offset=offset, **kwargs)
+        result = tsignals(trend, asbool=asbool, trade_offset=trade_offset, trend_reset=trend_reset, drift=drift, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def vortex(self, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = vortex(high=high, low=low, close=close, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def xsignals(self, signal=None, xa=None, xb=None, above=None, long=None, asbool=None, trend_reset=None, trend_offset=None, offset=None, **kwargs):
+    def xsignals(self, signal=None, xa=None, xb=None, above=None, long=None, asbool=None, trend_reset=None, trade_offset=None, offset=None, **kwargs):
         if signal is None:
             return self._df
-        else:
-            result = xsignals(signal=signal, xa=xa, xb=xb, above=above, long=long, asbool=asbool, trend_offset=trend_offset, trend_reset=trend_reset, offset=offset, **kwargs)
-            return self._post_process(result, **kwargs)
+        result = xsignals(signal=signal, xa=xa, xb=xb, above=above, long=long, asbool=asbool, trade_offset=trade_offset, trend_reset=trend_reset, offset=offset, **kwargs)
+        return self._post_process(result, **kwargs)
 
     def zigzag(self, close=None, legs=None, deviation=None, retrace=None, last_extreme=None, offset=None, **kwargs):
         high = self._get_column(kwargs.pop("high", "high"))
@@ -1622,121 +954,6 @@ class AnalysisIndicators(object):
         result = zigzag(high=high, low=low, close=close, legs=legs, deviation=deviation, retrace=retrace, last_extreme=last_extreme, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    # Volatility
-    def aberration(self, length=None, atr_length=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = aberration(high=high, low=low, close=close, length=length, atr_length=atr_length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def accbands(self, length=None, c=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = accbands(high=high, low=low, close=close, length=length, c=c, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def atr(self, length=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = atr(high=high, low=low, close=close, length=length, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def atrts(self, length=None, ma_length=None, multiplier=None, mamode=None, talib=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = atrts(high=high, low=low, close=close, length=length, ma_length=ma_length, multiplier=multiplier, mamode=mamode, talib=talib, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def bbands(self, length=None, lower_std=None, upper_std=None, mamode=None, offset=None, **kwargs):
-        close  = self._get_column(kwargs.pop("close", "close"))
-        result = bbands(close=close, length=length, lower_std=lower_std, upper_std=upper_std, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def chandelier_exit(self, high_length=None, low_length=None, atr_length=None, multiplier=None, mamode=None, talib=None, use_close=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = chandelier_exit(high=high, low=low, close=close, high_length=high_length, low_length=low_length, atr_length=atr_length, multiplier=multiplier, mamode=mamode, talib=talib, use_close=use_close, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def donchian(self, lower_length=None, upper_length=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = donchian(high=high, low=low, lower_length=lower_length, upper_length=upper_length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def garman_klass(self, co_factor=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        from pandas_ta.volatility import garman_klass
-        result = garman_klass(open_=open_, high=high, low=low, close=close, co_factor=co_factor, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def hwc(self, na=None, nb=None, nc=None, nd=None, scalar=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = hwc(close=close, na=na, nb=nb, nc=nc, nd=nd, scalar=scalar, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def kc(self, length=None, scalar=None, mamode=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = kc(high=high, low=low, close=close, length=length, scalar=scalar, mamode=mamode, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def massi(self, fast=None, slow=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = massi(high=high, low=low, fast=fast, slow=slow, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def natr(self, length=None, mamode=None, scalar=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = natr(high=high, low=low, close=close, length=length, mamode=mamode, scalar=scalar, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pdist(self, drift=None, offset=None, **kwargs):
-        open_ = self._get_column(kwargs.pop("open", "open"))
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = pdist(open_=open_, high=high, low=low, close=close, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def rvi(self, length=None, scalar=None, refined=None, thirds=None, mamode=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = rvi(high=high, low=low, close=close, length=length, scalar=scalar, refined=refined, thirds=thirds, mamode=mamode, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def thermo(self, long=None, short= None, length=None, mamode=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        result = thermo(high=high, low=low, long=long, short=short, length=length, mamode=mamode, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def true_range(self, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = true_range(high=high, low=low, close=close, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def ui(self, length=None, scalar=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        result = ui(close=close, length=length, scalar=scalar, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    # Volume
     def ad(self, open_=None, signed=True, offset=None, **kwargs):
         if open_ is not None:
             open_ = self._get_column(kwargs.pop("open", "open"))
@@ -1757,12 +974,6 @@ class AnalysisIndicators(object):
         result = adosc(high=high, low=low, close=close, volume=volume, open_=open_, fast=fast, slow=slow, signed=signed, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def aobv(self, fast=None, slow=None, mamode=None, max_lookback=None, min_lookback=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = aobv(close=close, volume=volume, fast=fast, slow=slow, mamode=mamode, max_lookback=max_lookback, min_lookback=min_lookback, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
     def cmf(self, open_=None, length=None, offset=None, **kwargs):
         if open_ is not None:
             open_ = self._get_column(kwargs.pop("open", "open"))
@@ -1773,89 +984,7 @@ class AnalysisIndicators(object):
         result = cmf(high=high, low=low, close=close, volume=volume, open_=open_, length=length, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def efi(self, length=None, mamode=None, offset=None, drift=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = efi(close=close, volume=volume, length=length, offset=offset, mamode=mamode, drift=drift, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def eom(self, length=None, divisor=None, offset=None, drift=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = eom(high=high, low=low, close=close, volume=volume, length=length, divisor=divisor, offset=offset, drift=drift, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def kvo(self, fast=None, slow=None, length_sig=None, mamode=None, offset=None, drift=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = kvo(high=high, low=low, close=close, volume=volume, fast=fast, slow=slow, length_sig=length_sig, mamode=mamode, offset=offset, drift=drift, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def mfi(self, length=None, drift=None, offset=None, **kwargs):
-        high = self._get_column(kwargs.pop("high", "high"))
-        low = self._get_column(kwargs.pop("low", "low"))
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = mfi(high=high, low=low, close=close, volume=volume, length=length, drift=drift, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def nvi(self, length=None, initial=None, signed=True, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = nvi(close=close, volume=volume, length=length, initial=initial, signed=signed, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def obv(self, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = obv(close=close, volume=volume, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pvi(self, length=None, initial=None, mamode=None, overlay=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = pvi(close=close, volume=volume, length=length, initial=initial, mamode=mamode, overlay=overlay, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pvo(self, fast=None, slow=None, signal=None, scalar=None, offset=None, **kwargs):
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = pvo(volume=volume, fast=fast, slow=slow, signal=signal, scalar=scalar, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pvol(self, volume=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = pvol(close=close, volume=volume, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def pvr(self, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = pvr(close=close, volume=volume)
-        return self._post_process(result, **kwargs)
-
-    def pvt(self, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = pvt(close=close, volume=volume, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def tsv(self, length=None, signal=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = tsv(close=close, volume=volume, signal=signal, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def vhm(self, length=None, std_length=None, offset=None, **kwargs):
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = vhm(volume=volume, length=length, std_length=std_length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
-
-    def vwap(self, anchor=None, offset=None, **kwargs):
+    def vwap(self, anchor=None, bands=None, offset=None, **kwargs):
         high = self._get_column(kwargs.pop("high", "high"))
         low = self._get_column(kwargs.pop("low", "low"))
         close = self._get_column(kwargs.pop("close", "close"))
@@ -1864,11 +993,9 @@ class AnalysisIndicators(object):
         if not self.datetime_ordered():
             volume.index = self._df.index
 
-        result = vwap(high=high, low=low, close=close, volume=volume, anchor=anchor, offset=offset, **kwargs)
+        result = vwap(high=high, low=low, close=close, volume=volume, anchor=anchor, bands=bands, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def vwma(self, volume=None, length=None, offset=None, **kwargs):
-        close = self._get_column(kwargs.pop("close", "close"))
-        volume = self._get_column(kwargs.pop("volume", "volume"))
-        result = vwma(close=close, volume=volume, length=length, offset=offset, **kwargs)
-        return self._post_process(result, **kwargs)
+
+from pandas_ta.registry import attach_registered_indicators  # noqa: E402
+attach_registered_indicators(AnalysisIndicators)

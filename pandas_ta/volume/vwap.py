@@ -4,9 +4,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int, List
 from pandas_ta.overlap import hlc3
 from pandas_ta.utils import v_datetime_ordered, v_list, v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def vwap(
     high: Series, low: Series, close: Series, volume: Series,
     anchor: str = None, bands: List = None,
@@ -73,18 +75,19 @@ def vwap(
 
     # Calculate
     _props = f"VWAP_{anchor}"
+    period_anchor = {"ME": "M", "QE": "Q", "YE": "Y"}.get(anchor, anchor)
     wp = typical_price * volume
     simplefilter(action="ignore", category=UserWarning)
-    vwap = wp.groupby(wp.index.to_period(anchor)).cumsum() \
-        / volume.groupby(volume.index.to_period(anchor)).cumsum()
+    vwap = wp.groupby(wp.index.to_period(period_anchor)).cumsum() \
+        / volume.groupby(volume.index.to_period(period_anchor)).cumsum()
 
     if bands and len(bands):
         # Calculate vwap stdev bands
         vwap_var = volume * (typical_price - vwap) ** 2
         vwap_var_sum = vwap_var \
-            .groupby(vwap_var.index.to_period(anchor)).cumsum()
+            .groupby(vwap_var.index.to_period(period_anchor)).cumsum()
         vwap_volume_sum = volume \
-            .groupby(volume.index.to_period(anchor)).cumsum()
+            .groupby(volume.index.to_period(period_anchor)).cumsum()
         std_volume_weighted = (vwap_var_sum / vwap_volume_sum) ** 0.5
 
     # Name and Category

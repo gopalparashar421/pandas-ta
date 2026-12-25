@@ -8,8 +8,10 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series,
 )
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("overlap")
 def ewma(
     close: Series, length: Int = None,
     alpha: float = None, adjust: bool = None,
@@ -86,6 +88,7 @@ def ewma(
     return result
 
 
+@register_indicator("volatility")
 def ewma_vol(
     close: Series, lam: float = None,
     scalar: float = None,

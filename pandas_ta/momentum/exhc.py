@@ -12,6 +12,7 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -41,6 +42,7 @@ def nb_exhc(x, n, cap, lb, ub, show_all):
     return dn, up
 
 
+@register_indicator("momentum")
 def exhc(
     close: Series, length: Int = None, cap: Int = None,
     asint: bool = None, show_all: bool = None, nozeros: bool = None,

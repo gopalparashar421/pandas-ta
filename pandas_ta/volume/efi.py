@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def efi(
     close: Series, volume: Series, length: Int = None,
     mamode: str = None, drift: Int = None,

@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_series
 )
 from .rsi import rsi
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def qqe(
     close: Series, length: Int = None,
     smooth: Int = None, factor: IntFloat = None,

@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def chandelier_exit(
     high: Series, low: Series, close: Series,
     high_length: Int = None, low_length: Int = None,

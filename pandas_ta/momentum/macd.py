@@ -10,9 +10,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def macd(
     close: Series, fast: Int = None, slow: Int = None,
     signal: Int = None, talib: bool = None,

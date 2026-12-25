@@ -11,8 +11,10 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("momentum")
 def tmo(
     open_: Series, close: Series, tmo_length: Int = None,
     calc_length: Int = None, smooth_length: Int = None,

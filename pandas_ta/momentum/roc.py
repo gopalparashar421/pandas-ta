@@ -12,6 +12,7 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 # from .mom import mom
 
 
@@ -21,6 +22,7 @@ def nb_roc(x, n, k):
     return k * nb_idiff(x, n) / nb_shift(x, n)
 
 
+@register_indicator("momentum")
 def roc(
     close: Series, length: Int = None,
     scalar: IntFloat = None, talib: bool = None,

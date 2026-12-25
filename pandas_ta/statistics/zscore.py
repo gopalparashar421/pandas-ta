@@ -4,9 +4,11 @@ from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.overlap import sma
 from pandas_ta.statistics import stdev
 from pandas_ta.utils import v_lowerbound, v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("statistics")
 def zscore(
     close: Series, length: Int = None, std: IntFloat = None,
     offset: Int = None, **kwargs: DictLike

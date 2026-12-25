@@ -7,9 +7,11 @@ from pandas_ta.utils import v_mamode, v_offset, v_pos_default, v_series
 from .ema import ema
 from .sma import sma
 from .wma import wma
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def hma(
     close: Series, length: Int = None, mamode: str = None,
     offset: Int = None, **kwargs: DictLike

@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_talib,
     zero
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def dm(
     high: Series, low: Series, length: Int = None,
     mamode: str = None, talib: bool = None, drift: Int = None,

@@ -11,9 +11,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def mfi(
     high: Series, low: Series, close: Series, volume: Series,
     length: Int = None, talib: bool = None, drift: Int = None,

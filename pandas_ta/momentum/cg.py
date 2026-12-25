@@ -1,10 +1,20 @@
 # -*- coding: utf-8 -*-
+from numpy import arange, float64
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
-from pandas_ta.utils import v_offset, v_pos_default, v_series, weights
+from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
+def _cg_dot(x, w):
+    """Weighted dot product compatible with pandas Rolling.apply(engine='numba')."""
+    total = 0.0
+    for i in range(len(x)):
+        total += x[i] * w[i]
+    return total
 
+
+@register_indicator("momentum")
 def cg(
     close: Series, length: Int = None,
     offset: Int = None, **kwargs: DictLike
@@ -38,8 +48,10 @@ def cg(
     offset = v_offset(offset)
 
     # Calculate
-    coefficients = range(1, length + 1)
-    numerator = close.rolling(length).apply(weights(coefficients), raw=True)
+    coefficients = arange(1, length + 1, dtype=float64)
+    numerator = close.rolling(length).apply(
+        _cg_dot, raw=True, engine="numba", args=(coefficients,)
+    )
     cg = -numerator / close.rolling(length).sum()
 
     # Offset

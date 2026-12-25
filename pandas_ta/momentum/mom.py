@@ -10,6 +10,7 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -18,6 +19,7 @@ def nb_mom(x, n):
     return nb_idiff(x, n)
 
 
+@register_indicator("momentum")
 def mom(
     close: Series, length: Int = None, talib: bool = None,
     offset: Int = None, **kwargs: DictLike

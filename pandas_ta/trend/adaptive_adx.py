@@ -11,6 +11,7 @@ from pandas_ta.utils import (
     zero
 )
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 @njit
 def _adaptive_ma_numba(
@@ -99,6 +100,7 @@ def _adaptive_ma(source, sc, length=1):
     return Series(result, index=source.index)
 
 
+@register_indicator("trend")
 def adaptive_adx(
     high: Series,
     low: Series,

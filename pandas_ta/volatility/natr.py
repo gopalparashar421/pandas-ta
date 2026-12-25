@@ -13,9 +13,11 @@ from pandas_ta.utils import (
     v_talib
 )
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def natr(
     high: Series, low: Series, close: Series,
     length: Int = None, scalar: IntFloat = None, mamode: str = None,

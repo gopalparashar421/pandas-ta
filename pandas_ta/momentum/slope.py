@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def slope(
     close: Series, length: Int = None,
     as_angle: bool = None, to_degrees: bool = None,

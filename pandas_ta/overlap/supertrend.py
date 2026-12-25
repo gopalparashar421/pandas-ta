@@ -5,9 +5,11 @@ from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.overlap import hl2
 from pandas_ta.utils import v_mamode, v_offset, v_pos_default, v_series
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def supertrend(
     high: Series, low: Series, close: Series,
     length: Int = None, atr_length: Int = None,

@@ -3,9 +3,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.maps import Imports
 from pandas_ta.utils import non_zero_range, v_offset, v_series, v_talib
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def ad(
     high: Series, low: Series, close: Series, volume: Series,
     open_: Series = None, talib: bool = None,

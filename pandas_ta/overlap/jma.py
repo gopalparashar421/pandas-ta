@@ -4,9 +4,11 @@ from numpy import power as np_power
 from pandas import Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_float, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def jma(
     close: Series, length: IntFloat = None, phase: IntFloat = None,
     offset: Int = None, **kwargs: DictLike

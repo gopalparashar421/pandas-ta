@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from numba import njit
 from numpy import greater, nan, zeros_like
-from pandas import DataFrame, DateOffset, Series, infer_freq
+from pandas import DataFrame, DateOffset, Series, infer_freq, option_context
 from pandas_ta._typing import DictLike
 from pandas_ta.utils import (
     nb_nonzero_range,
@@ -9,6 +9,7 @@ from pandas_ta.utils import (
     v_series,
     v_str
 )
+from pandas_ta.registry import register_indicator
 
 # Support for Pandas v1.4.x and v2.2.x
 td_mapping = {
@@ -124,6 +125,7 @@ def pivot_woodie(open_, high, low):
     return tp, s1, s2, s3, s4, r1, r2, r3, r4
 
 
+@register_indicator("overlap")
 def pivots(
     open_: Series, high: Series,
     low: Series, close: Series,
@@ -179,24 +181,29 @@ def pivots(
         return
 
     dt_index = close.index
-    freq = infer_freq(dt_index)
+    with option_context("future.infer_freq_returns_offset", True):
+        freq = infer_freq(dt_index)
+    if freq is not None and not isinstance(freq, str):
+        freq = freq.freqstr
 
     if anchor and isinstance(anchor, str) and len(anchor) >= 1:
         anchor = anchor.upper()
     else:
         anchor = "D"
 
+    resample_anchor = {"Y": "YE", "Q": "QE", "M": "ME"}.get(anchor, anchor)
+
     # Resample if freq does not match the anchor
-    if freq is not anchor:
+    if freq != resample_anchor:
         df = DataFrame(
             data={
-                "open": open_.resample(anchor).first(),
-                "high": high.resample(anchor).max(),
-                "low": low.resample(anchor).min(),
-                "close": close.resample(anchor).last()
+                "open": open_.resample(resample_anchor).first(),
+                "high": high.resample(resample_anchor).max(),
+                "low": low.resample(resample_anchor).min(),
+                "close": close.resample(resample_anchor).last()
             }
         )
-        df.dropna(inplace=True)
+        df = df.dropna()
     else:
         df = DataFrame(
             data={"open": open_, "high": high, "low": low, "close": close},
@@ -244,19 +251,19 @@ def pivots(
     df[f"{_props}_R1"], df[f"{_props}_R2"] = r1, r2
     df[f"{_props}_R3"], df[f"{_props}_R4"] = r3, r4
 
-    time_unit = td_mapping.get(anchor.upper(), None)
+    time_unit = td_mapping.get(resample_anchor.upper(), None)
     if time_unit:
         time_delta = DateOffset(**{time_unit: 1})
         df.index = df.index + time_delta
     else:
         print(f"[!] Unsupported time anchor {anchor}.")
 
-    if freq is not anchor:
+    if freq != resample_anchor:
         df = df.reindex(dt_index, method="ffill")
     df = df.iloc[:,4:]
 
     if method in ["demark", "fibonacci"]:
-        df.drop(columns=[x for x in df.columns if all(df[x].isna())], inplace=True)
+        df = df.drop(columns=[x for x in df.columns if all(df[x].isna())])
 
     df.name = _props
     df.category = "overlap"

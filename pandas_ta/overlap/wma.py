@@ -11,6 +11,7 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -33,6 +34,7 @@ def nb_wma(x, n, asc, prenan):
     return result
 
 
+@register_indicator("overlap")
 def wma(
     close: Series, length: Int = None,
     asc: bool = None, talib: bool = None,

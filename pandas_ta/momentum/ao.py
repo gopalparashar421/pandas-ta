@@ -3,9 +3,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.overlap import sma
 from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def ao(
     high: Series, low: Series, fast: Int = None, slow: Int = None,
     offset: Int = None, **kwargs: DictLike

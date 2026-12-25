@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 from pandas import Series, DataFrame, concat
 from pandas_ta.ma import ma
-from pandas_ta.utils import get_offset, verify_series, signals
+from pandas_ta.utils import apply_fill_method, get_offset, v_pos_default, v_str, verify_series, signals
 import numpy as np
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("momentum")
 def ultimate_rsi(close, length=14, ma_type1="wma", offset=0, **kwargs):
     """Ultimate RSI [LuxAlgo] based on dynamic momentum smoothing.
 
@@ -25,6 +27,8 @@ def ultimate_rsi(close, length=14, ma_type1="wma", offset=0, **kwargs):
     """
 
     # Validate and clean inputs
+    length = v_pos_default(length, 14)
+    ma_type1 = v_str(ma_type1, "wma")
     close = verify_series(close, length)
     offset = get_offset(offset)
     if close is None:
@@ -68,7 +72,7 @@ def ultimate_rsi(close, length=14, ma_type1="wma", offset=0, **kwargs):
     if "fillna" in kwargs:
         ursi.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        ursi.fillna(method=kwargs["fill_method"], inplace=True)
+        ursi = apply_fill_method(ursi, kwargs["fill_method"])
 
     # Naming
     ursi.name = f"ULT_RSI_{length}"

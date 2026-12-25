@@ -10,9 +10,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def thermo(
     high: Series, low: Series, length: Int = None,
     long: Int = None, short: Int = None,

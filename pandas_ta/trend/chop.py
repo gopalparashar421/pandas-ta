@@ -11,9 +11,11 @@ from pandas_ta.utils import (
     v_series
 )
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def chop(
     high: Series, low: Series, close: Series,
     length: Int = None, atr_length: Int = None,

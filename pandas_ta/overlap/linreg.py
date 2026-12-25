@@ -13,9 +13,11 @@ from pandas_ta.utils import (
     v_talib,
     zero
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def linreg(
     close: Series, length: Int = None, talib: bool = None,
     offset: Int = None, **kwargs: DictLike

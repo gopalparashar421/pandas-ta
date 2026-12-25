@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def decreasing(
     close: Series, length: Int = None, strict: bool = None,
     asint: bool = None, percent: IntFloat = None, drift: Int = None,

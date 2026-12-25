@@ -4,9 +4,11 @@ from numpy import array_split, mean, sum
 from pandas import DataFrame, Series, concat, cut
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import signed_series, v_bool, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume", in_study=False)
 def vp(
     close: Series, volume: Series,
     width: Int = None, sort: bool = None,
@@ -103,7 +105,7 @@ def vp(
             pos_volume_col, neg_volume_col, neut_volume_col
         ]]
     else:
-        vp_ranges = array_split(vp, width)
+        vp_ranges = [vp.iloc[idx] for idx in array_split(range(len(vp)), width)]
         result = list({
             low_price_col: r[close_col].min(),
             mean_price_col: r[close_col].mean(),

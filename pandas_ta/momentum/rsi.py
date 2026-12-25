@@ -13,9 +13,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def rsi(
     close: Series, length: Int = None, scalar: IntFloat = None,
     mamode: str = None, talib: bool = None,

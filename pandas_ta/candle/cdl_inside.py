@@ -10,6 +10,7 @@ from pandas_ta.utils import (
     v_scalar,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -20,6 +21,7 @@ def np_cdl_inside(high, low):
     return hdiff & ldiff
 
 
+@register_indicator("candle")
 def cdl_inside(
     open_: Series, high: Series, low: Series, close: Series,
     asbool: bool = None, scalar: IntFloat = None,

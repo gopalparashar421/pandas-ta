@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-from numpy import nan as npNaN
+from numpy import nan
 from pandas import DataFrame
 from .tsignals import tsignals
 from pandas_ta.utils._signals import cross_value
-from pandas_ta.utils import get_offset, verify_series
+from pandas_ta.utils import apply_fill_method, get_offset, verify_series
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("trend", in_study=False)
 def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, trend_reset:int=0, trade_offset:int=None, offset:int=None, **kwargs):
     """Indicator: Cross Signals"""
     # Validate Arguments
@@ -22,8 +24,8 @@ def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, 
     trades = entries + exits
 
     # Modify trades to fill gaps for trends
-    trades.replace({0: npNaN}, inplace=True)
-    trades.interpolate(method="pad", inplace=True)
+    trades.replace({0: nan}, inplace=True)
+    trades = trades.ffill()
     trades.fillna(0, inplace=True)
 
     trends = (trades > 0).astype(int)
@@ -49,7 +51,7 @@ def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, 
     if "fillna" in kwargs:
         df.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        df.fillna(method=kwargs["fill_method"], inplace=True)
+        df = apply_fill_method(df, kwargs["fill_method"])
 
     # Name & Category
     df.name = f"XS"

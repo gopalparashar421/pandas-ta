@@ -11,9 +11,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def kama(
     close: Series, length: Int = None, fast: Int = None, slow: Int = None,
     mamode: str = None, drift: Int = None,

@@ -13,6 +13,7 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -30,6 +31,7 @@ def _rvi(source, length, scalar, mode, drift):
     return result
 
 
+@register_indicator("volatility")
 def rvi(
     close: Series, high: Series = None, low: Series = None,
     length: Int = None, scalar: IntFloat = None,

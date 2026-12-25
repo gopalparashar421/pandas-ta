@@ -10,9 +10,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def vidya(
     close: Series, length: Int = None,
     talib: bool = None, drift: Int = None,

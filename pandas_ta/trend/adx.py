@@ -16,9 +16,11 @@ from pandas_ta.utils import (
     zero
 )
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def adx(
     high: Series, low: Series, close: Series, length: Int = None,
     signal_length: Int = None, adxr_length: Int = None, scalar: IntFloat = None,

@@ -3,9 +3,11 @@ from pandas import DataFrame, RangeIndex, Timedelta, Series, date_range
 from pandas_ta._typing import DictLike, Int, Tuple
 from pandas_ta.utils import v_offset, v_pos_default, v_series
 from .midprice import midprice
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def ichimoku(
     high: Series, low: Series, close: Series,
     tenkan: Int = None, kijun: Int = None, senkou: Int = None,
@@ -118,7 +120,7 @@ def ichimoku(
         _span_a.index = _span_b.index = ext_index
     else:
         df_freq = close.index.value_counts().mode()[0]
-        tdelta = Timedelta(df_freq, unit="d")
+        tdelta = Timedelta(df_freq, unit="D")
         new_dt = date_range(start=last + tdelta, periods=kijun, freq="B")
         spandf = DataFrame(index=new_dt, columns=[span_a.name, span_b.name])
         _span_a.index = _span_b.index = new_dt

@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def stochrsi(
     close: Series, length: Int = None, rsi_length: Int = None,
     k: Int = None, d: Int = None, mamode: str = None,

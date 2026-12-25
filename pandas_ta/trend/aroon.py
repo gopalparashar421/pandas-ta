@@ -11,9 +11,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def aroon(
     high: Series, low: Series,
     length: Int = None, scalar: IntFloat = None, talib: bool = None,

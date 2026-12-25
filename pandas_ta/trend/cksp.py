@@ -10,9 +10,11 @@ from pandas_ta.utils import (
     v_tradingview
 )
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def cksp(
     high: Series, low: Series, close: Series,
     p: Int = None, x: IntFloat = None, q: Int = None,

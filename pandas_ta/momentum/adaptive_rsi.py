@@ -3,12 +3,13 @@ import numpy as np
 from numba import njit
 from pandas import Series
 from pandas_ta.utils import (
+    apply_fill_method,
+    v_pos_default,
     verify_series,
 )
 
-import numpy as np
-
 from pandas_ta.utils._core import non_zero_range
+from pandas_ta.registry import register_indicator
 
 @njit
 def _adaptive_ma_numba(
@@ -96,6 +97,7 @@ def _adaptive_ma(source, sc, length=1):
 
     return Series(result, index=source.index)
 
+@register_indicator("momentum")
 def adaptive_rsi(
     close,
     length=14,
@@ -111,6 +113,9 @@ def adaptive_rsi(
     # -----------------------------------
     # Validate Inputs
     # -----------------------------------
+    length = v_pos_default(length, 14)
+    fast = v_pos_default(fast, 2)
+    slow = v_pos_default(slow, 30)
     close = verify_series(close, length)
 
     if close is None:
@@ -190,11 +195,7 @@ def adaptive_rsi(
         )
 
     if "fill_method" in kwargs:
-
-        arsi.fillna(
-            method=kwargs["fill_method"],
-            inplace=True
-        )
+        arsi = apply_fill_method(arsi, kwargs["fill_method"])
 
     # -----------------------------------
     # Naming

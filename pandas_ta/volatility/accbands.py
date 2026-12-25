@@ -10,9 +10,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def accbands(
     high: Series, low: Series, close: Series, length: Int = None,
     c: IntFloat = None, drift: Int = None, mamode: str = None,

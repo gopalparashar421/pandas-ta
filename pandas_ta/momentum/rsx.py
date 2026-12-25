@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def rsx(
     close: Series, length: Int = None, drift: Int = None,
     offset: Int = None, **kwargs: DictLike

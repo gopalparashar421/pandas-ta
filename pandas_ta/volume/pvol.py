@@ -2,9 +2,11 @@
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import signed_series, v_bool, v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def pvol(
     close: Series, volume: Series, signed: bool = None,
     offset: Int = None, **kwargs: DictLike

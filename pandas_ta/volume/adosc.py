@@ -5,9 +5,11 @@ from pandas_ta.maps import Imports
 from pandas_ta.overlap import ema
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_talib
 from pandas_ta.volume import ad
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def adosc(
     high: Series, low: Series, close: Series, volume: Series,
     open_: Series = None, fast: Int = None, slow: Int = None,

@@ -3,8 +3,10 @@ from numpy import isnan, log
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_scalar, v_series
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("volatility")
 def garman_klass(
     open_: Series, high: Series, low: Series, close: Series,
     co_factor: float = None,

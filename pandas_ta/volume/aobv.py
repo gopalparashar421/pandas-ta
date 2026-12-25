@@ -6,9 +6,11 @@ from pandas_ta.trend.long_run import long_run
 from pandas_ta.trend.short_run import short_run
 from pandas_ta.utils import v_mamode, v_offset, v_pos_default, v_series
 from .obv import obv
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def aobv(
     close: Series, volume: Series, fast: Int = None, slow: Int = None,
     max_lookback: Int = None, min_lookback: Int = None,

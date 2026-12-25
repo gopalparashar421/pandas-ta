@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from typing import Callable, Dict, List, Union
 from pandas import Series
 from pandas_ta._typing import DictLike
 from pandas_ta.overlap.dema import dema
@@ -21,9 +22,36 @@ from pandas_ta.overlap.vidya import vidya
 from pandas_ta.overlap.wma import wma
 
 
+MA_REGISTRY: Dict[str, Callable] = {
+    "dema": dema,
+    "ema": ema,
+    "fwma": fwma,
+    "hma": hma,
+    "kfma": kfma,
+    "linreg": linreg,
+    "midpoint": midpoint,
+    "pwma": pwma,
+    "rma": rma,
+    "sinwma": sinwma,
+    "sma": sma,
+    "ssf": ssf,
+    "swma": swma,
+    "t3": t3,
+    "tema": tema,
+    "trima": trima,
+    "vidya": vidya,
+    "wma": wma,
+}
 
 
-def ma(name: str = None, source: Series = None, **kwargs: DictLike) -> Series:
+def register_ma(name: str, func: Callable) -> None:
+    """Register a moving average callable under ``name`` (case-insensitive)."""
+    MA_REGISTRY[name.lower()] = func
+
+
+def ma(
+    name: str = None, source: Series = None, **kwargs: DictLike
+) -> Union[Series, List[str]]:
     """MA Selection Utility
 
     Available MAs: dema, ema, fwma, hma, kfma, linreg, midpoint, pwma, rma,
@@ -37,42 +65,11 @@ def ma(name: str = None, source: Series = None, **kwargs: DictLike) -> Series:
         kwargs (**kwargs): Additional args for the MA.
 
     Returns:
-        (Series): Selected MA
-
-    Esourceample:
-        ```py linenums="0"
-        ema8 = ta.ma("ema", df.close, length=8)
-        sma50 = ta.ma("sma", df.close, length=50)
-        pwma10 = ta.ma("pwma", df.close, length=10, asc=False)
-        kfma = ta.ma("kfma", df.close, tick_size=0.01)
-        ```
+        (Series | list[str]): Selected MA, or available MA names when both
+            arguments are ``None``.
     """
-    _mas = [
-        "dema", "ema", "fwma", "hma", "kfma", "linreg", "midpoint", "pwma", "rma",
-        "sinwma", "sma", "ssf", "swma", "t3", "tema", "trima", "vidya", "wma"
-    ]
     if name is None and source is None:
-        return _mas
-    elif isinstance(name, str) and name.lower() in _mas:
-        name = name.lower()
-    else:  # "ema"
-        name = _mas[1]
-
-    if   name == "dema": return dema(source, **kwargs)
-    elif name == "fwma": return fwma(source, **kwargs)
-    elif name == "hma": return hma(source, **kwargs)
-    elif name == "kfma": return kfma(source, **kwargs)
-    elif name == "linreg": return linreg(source, **kwargs)
-    elif name == "midpoint": return midpoint(source, **kwargs)
-    elif name == "pwma": return pwma(source, **kwargs)
-    elif name == "rma": return rma(source, **kwargs)
-    elif name == "sinwma": return sinwma(source, **kwargs)
-    elif name == "sma": return sma(source, **kwargs)
-    elif name == "ssf": return ssf(source, **kwargs)
-    elif name == "swma": return swma(source, **kwargs)
-    elif name == "t3": return t3(source, **kwargs)
-    elif name == "tema": return tema(source, **kwargs)
-    elif name == "trima": return trima(source, **kwargs)
-    elif name == "vidya": return vidya(source, **kwargs)
-    elif name == "wma": return wma(source, **kwargs)
-    else: return ema(source, **kwargs)
+        return list(MA_REGISTRY.keys())
+    key = name.lower() if isinstance(name, str) else "ema"
+    fn = MA_REGISTRY.get(key, MA_REGISTRY["ema"])
+    return fn(source, **kwargs)

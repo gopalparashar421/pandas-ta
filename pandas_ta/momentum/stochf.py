@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def stochf(
     high: Series, low: Series, close: Series,
     k: Int = None, d: Int = None,

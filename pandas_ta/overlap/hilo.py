@@ -4,9 +4,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.ma import ma
 from pandas_ta.utils import v_mamode, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def hilo(
     high: Series, low: Series, close: Series,
     high_length: Int = None, low_length: Int = None, mamode: str = None,

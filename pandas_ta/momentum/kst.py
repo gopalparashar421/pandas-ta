@@ -3,9 +3,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_drift, v_offset, v_pos_default, v_series
 from .roc import roc
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def kst(
     close: Series, signal: Int = None,
     roc1: Int = None, roc2: Int = None, roc3: Int = None, roc4: Int = None,

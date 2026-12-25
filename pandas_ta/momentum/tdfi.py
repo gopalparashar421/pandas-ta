@@ -1,7 +1,9 @@
 from pandas import Series, DataFrame, concat
 from pandas_ta.ma import ma
-from pandas_ta.utils import get_offset, verify_series, signals
+from pandas_ta.utils import apply_fill_method, get_offset, verify_series, signals
+from pandas_ta.registry import register_indicator
 
+@register_indicator("momentum")
 def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_length=13, n_length=3, offset=0, **kwargs):
     close = verify_series(close, length)
     offset = get_offset(offset)
@@ -10,8 +12,8 @@ def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_
     close = close * 1000
 
     # Calculate MMAs
-    mma = ma(kind=mma_type, source=close, length=mma_length)
-    smma = ma(kind=smma_type, source=mma, length=smma_length)
+    mma = ma(name=mma_type, source=close, length=mma_length)
+    smma = ma(name=smma_type, source=mma, length=smma_length)
 
     # Calculate Momentum
     impet_mma = mma.diff()
@@ -27,7 +29,7 @@ def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_
     if "fillna" in kwargs:
         tdf_norm.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        tdf_norm.fillna(method=kwargs["fill_method"], inplace=True)
+        tdf_norm = apply_fill_method(tdf_norm, kwargs["fill_method"])
 
     # Naming
     tdf_norm.name = f"TDFI_{length}"

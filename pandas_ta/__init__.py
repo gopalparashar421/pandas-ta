@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from importlib.metadata import PackageNotFoundError, version
 
-from pandas_ta.maps import EXCHANGE_TZ, RATE, Category, Imports
+from pandas_ta.maps import EXCHANGE_TZ, EXCHANGE_ZONEINFO, RATE, Category, Imports
 from pandas_ta.utils import *
 from pandas_ta.utils import __all__ as utils_all
 
@@ -39,14 +39,18 @@ from pandas_ta.custom import create_dir, import_dir
 
 # Enable "ta" DataFrame Extension
 from pandas_ta.core import AnalysisIndicators
+from pandas_ta.registry import INDICATOR_REGISTRY, register_indicator
 
 __all__ = [
     # "name",
     "__version__",
     "EXCHANGE_TZ",
+    "EXCHANGE_ZONEINFO",
     "RATE",
     "Category",
     "Imports",
+    "INDICATOR_REGISTRY",
+    "register_indicator",
     "ma",
     "create_dir",
     "import_dir",
@@ -55,7 +59,7 @@ __all__ = [
     "CommonStudy",
 ]
 
-__all__ += [
+__all__ += (
     utils_all
     + candle_all
     + cycle_all
@@ -66,4 +70,4 @@ __all__ += [
     + trend_all
     + volatility_all
     + volume_all
-]
+)

@@ -4,6 +4,7 @@ from numpy import empty_like, maximum, minimum
 from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
@@ -23,6 +24,7 @@ def np_ha(np_open, np_high, np_low, np_close):
     return ha_open, ha_high, ha_low, ha_close
 
 
+@register_indicator("candle")
 def ha(
     open_: Series, high: Series, low: Series, close: Series,
     offset: Int = None, **kwargs: DictLike

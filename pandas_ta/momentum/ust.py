@@ -1,7 +1,9 @@
 from pandas import Series, to_datetime
 import pandas_ta as ta
 import numpy as np
+from pandas_ta.registry import register_indicator
 
+@register_indicator("momentum", in_study=False)
 def flux_oscillator(df,
     # Crypto-specific hardcoded parameters
     adxlen=10, rsi_length=12, atr_period=10,
@@ -191,5 +193,5 @@ def flux_oscillator(df,
     
     # ===== Cleanup =====
     del dyn_trend, dyn_volatility, dyn_mom, regime_strength, regime_direction
-    df.dropna(inplace=True)
+    df = df.dropna()
     return df

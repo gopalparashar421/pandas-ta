@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
 from time import localtime, perf_counter
+from zoneinfo import ZoneInfo
 
 from pandas import DataFrame, Series, Timestamp, to_datetime
 from pandas_ta._typing import Float, MaybeSeriesFrame, Optional, Tuple
-from pandas_ta.maps import EXCHANGE_TZ
+from pandas_ta.maps import EXCHANGE_ZONEINFO
 
 __all__ = [
     "df_dates",
@@ -73,22 +74,19 @@ def get_time(
 ) -> Optional[str]:
     """Returns Current Time, Day of the Year and Percentage, and the current
     time of the selected Exchange."""
-    tz = EXCHANGE_TZ["NYSE"]  # Default is NYSE (Eastern Time Zone)
+    tz_name = EXCHANGE_ZONEINFO["NYSE"]  # Default is NYSE (Eastern Time Zone)
     if isinstance(exchange, str):
         exchange = exchange.upper()
-        tz = EXCHANGE_TZ[exchange]
+        tz_name = EXCHANGE_ZONEINFO[exchange]
 
-    # today = Timestamp.utcnow()
-    today = Timestamp.now()
+    today = Timestamp.now(tz=ZoneInfo(tz_name))
     date = f"{today.day_name()} {today.month_name()} {today.day}, {today.year}"
-
-    _today = today.timetuple()
-    exchange_time = f"{(_today.tm_hour + tz) % 24}:{_today.tm_min:02d}:{_today.tm_sec:02d}"
+    exchange_time = today.strftime("%H:%M:%S")
 
     if full:
         lt = localtime()
         local_ = f"Local: {lt.tm_hour}:{lt.tm_min:02d}:{lt.tm_sec:02d} {lt.tm_zone}"
-        doy = f"Day {today.dayofyear}/365 ({100 * round(today.dayofyear/365, 2):.2f}%)"
+        doy = f"Day {today.day_of_year}/365 ({100 * round(today.day_of_year/365, 2):.2f}%)"
         exchange_ = f"{exchange}: {exchange_time}"
 
         s = f"{date}, {exchange_}, {local_}, {doy}"

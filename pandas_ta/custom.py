@@ -131,19 +131,25 @@ def import_dir(path: str, verbose: bool = True):
                 _callable = module_functions.get(module_name, None)
                 _method_callable = module_functions.get(f"{module_name}_method", None)
 
-                if _callable == None:
+                if _callable is None:
                     print(
                         f"[X] Unable to find a function named '{module_name}' in the module '{module_name}.py'."
                     )
                     continue
-                if _method_callable == None:
-                    missing_method = f"{module_name}_method"
-                    print(
-                        f"[X] Unable to find a method function named '{missing_method}' in the module '{module_name}.py'."
-                    )
-                    continue
+                if _method_callable is None:
+                    spec = getattr(_callable, "_ta_spec", None)
+                    if spec is not None:
+                        from pandas_ta.registry import build_accessor_method
+                        _method_callable = build_accessor_method(spec)
+                    else:
+                        missing_method = f"{module_name}_method"
+                        print(
+                            f"[X] Unable to find a method function named '{missing_method}' in the module '{module_name}.py'."
+                        )
+                        continue
 
                 # add it to the correct category if it's not there yet
+                pandas_ta.Category.setdefault(dirname, [])
                 if module_name not in pandas_ta.Category[dirname]:
                     pandas_ta.Category[dirname].append(module_name)
 

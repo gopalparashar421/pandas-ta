@@ -8,9 +8,11 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def kdj(
     high: Series, low: Series, close: Series,
     length: Int = None, signal: Int = None,

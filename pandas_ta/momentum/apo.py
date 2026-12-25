@@ -5,9 +5,11 @@ from pandas_ta.ma import ma
 from pandas_ta.maps import Imports
 from pandas_ta.utils import tal_ma, v_mamode, v_offset
 from pandas_ta.utils import v_pos_default, v_series, v_talib
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def apo(
     close: Series, fast: Int = None, slow: Int = None,
     mamode: str = None, talib: bool = None,
