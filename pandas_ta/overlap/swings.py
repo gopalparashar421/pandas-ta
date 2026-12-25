@@ -100,7 +100,7 @@ def swings(df, internal_shift_mode="High/Low", lookback=1000):
                             swing_type_series.at[highest_idx] = "LH"
                     
                     prev_swing_high = highest
-    swings['time'] = df['time']
+    swings['time'] = df['time'] if 'time' in df.columns else df.index
     swings['Text'] = swing_type_series
     swings['Position'] = swings['Text'].map(position_map)
     swings['Color'] = swings['Text'].map(color_map)

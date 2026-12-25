@@ -3,7 +3,7 @@ from numpy import nan
 from pandas import DataFrame
 from .tsignals import tsignals
 from pandas_ta.utils._signals import cross_value
-from pandas_ta.utils import get_offset, verify_series
+from pandas_ta.utils import apply_fill_method, get_offset, verify_series
 from pandas_ta.registry import register_indicator
 
 
@@ -51,13 +51,7 @@ def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, 
     if "fillna" in kwargs:
         df.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        _fm = kwargs["fill_method"]
-        if _fm in ("ffill", "pad"):
-            df = df.ffill()
-        elif _fm in ("bfill", "backfill"):
-            df = df.bfill()
-        else:
-            raise ValueError(f"Unsupported fill_method: {_fm!r}")
+        df = apply_fill_method(df, kwargs["fill_method"])
 
     # Name & Category
     df.name = f"XS"

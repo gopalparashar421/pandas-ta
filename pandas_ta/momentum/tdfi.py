@@ -1,6 +1,6 @@
 from pandas import Series, DataFrame, concat
 from pandas_ta.ma import ma
-from pandas_ta.utils import get_offset, verify_series, signals
+from pandas_ta.utils import apply_fill_method, get_offset, verify_series, signals
 from pandas_ta.registry import register_indicator
 
 @register_indicator("momentum")
@@ -29,13 +29,7 @@ def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_
     if "fillna" in kwargs:
         tdf_norm.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        _fm = kwargs["fill_method"]
-        if _fm in ("ffill", "pad"):
-            tdf_norm = tdf_norm.ffill()
-        elif _fm in ("bfill", "backfill"):
-            tdf_norm = tdf_norm.bfill()
-        else:
-            raise ValueError(f"Unsupported fill_method: {_fm!r}")
+        tdf_norm = apply_fill_method(tdf_norm, kwargs["fill_method"])
 
     # Naming
     tdf_norm.name = f"TDFI_{length}"

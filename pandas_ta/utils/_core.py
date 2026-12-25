@@ -25,8 +25,10 @@ from pandas_ta.utils._validate import (
 from pandas_ta.maps import Category, Imports
 
 __all__ = [
+    "apply_fill_method",
     "camelCase2Title",
     "category_files",
+    "finalize_indicator",
     "help",
     "ms2secs",
     "non_zero_range",
@@ -39,6 +41,35 @@ __all__ = [
     "tal_ma",
     "unsigned_differences",
 ]
+
+
+def apply_fill_method(result, fill_method: str):
+    """Apply pandas 3.x-compatible forward/backward fill method to a Series or DataFrame."""
+    if fill_method in ("ffill", "pad"):
+        return result.ffill()
+    if fill_method in ("bfill", "backfill"):
+        return result.bfill()
+    raise ValueError(f"Unsupported fill_method: {fill_method!r}")
+
+
+def finalize_indicator(
+    result,
+    *,
+    name: str,
+    category: str,
+    offset: Int = 0,
+    **kwargs,
+):
+    """Apply standard post-processing: offset shift, fillna/fill_method, name, and category."""
+    if offset != 0:
+        result = result.shift(offset)
+    if "fillna" in kwargs:
+        result = result.fillna(kwargs["fillna"])
+    if "fill_method" in kwargs:
+        result = apply_fill_method(result, kwargs["fill_method"])
+    result.name = name
+    result.category = category
+    return result
 
 
 

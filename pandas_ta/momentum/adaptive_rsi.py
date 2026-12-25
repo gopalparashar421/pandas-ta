@@ -3,6 +3,7 @@ import numpy as np
 from numba import njit
 from pandas import Series
 from pandas_ta.utils import (
+    apply_fill_method,
     v_pos_default,
     verify_series,
 )
@@ -194,13 +195,7 @@ def adaptive_rsi(
         )
 
     if "fill_method" in kwargs:
-        _fm = kwargs["fill_method"]
-        if _fm in ("ffill", "pad"):
-            arsi = arsi.ffill()
-        elif _fm in ("bfill", "backfill"):
-            arsi = arsi.bfill()
-        else:
-            raise ValueError(f"Unsupported fill_method: {_fm!r}")
+        arsi = apply_fill_method(arsi, kwargs["fill_method"])
 
     # -----------------------------------
     # Naming

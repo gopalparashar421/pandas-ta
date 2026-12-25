@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from pandas import DataFrame
-from pandas_ta.utils import get_drift, get_offset, verify_series
+from pandas_ta.utils import apply_fill_method, get_drift, get_offset, verify_series
 from pandas_ta.registry import register_indicator
 
 
@@ -43,13 +43,7 @@ def tsignals(trend, asbool=None, trend_reset=0, trade_offset=None, drift=None, o
     if "fillna" in kwargs:
         df.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        _fm = kwargs["fill_method"]
-        if _fm in ("ffill", "pad"):
-            df = df.ffill()
-        elif _fm in ("bfill", "backfill"):
-            df = df.bfill()
-        else:
-            raise ValueError(f"Unsupported fill_method: {_fm!r}")
+        df = apply_fill_method(df, kwargs["fill_method"])
 
     # Name & Category
     df.name = f"TS"

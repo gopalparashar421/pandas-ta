@@ -2,7 +2,7 @@
 # import numpy as np
 from numpy import where as npWhere
 from pandas import DataFrame, Series
-from pandas_ta.utils import get_offset, verify_series
+from pandas_ta.utils import apply_fill_method, get_offset, verify_series
 from pandas_ta.registry import register_indicator
 
 
@@ -59,15 +59,8 @@ def td_seq(close, asint=None, offset=None, **kwargs):
         down_seq.fillna(kwargs["fillna"], inplace=True)
 
     if "fill_method" in kwargs:
-        _fm = kwargs["fill_method"]
-        if _fm in ("ffill", "pad"):
-            up_seq = up_seq.ffill()
-            down_seq = down_seq.ffill()
-        elif _fm in ("bfill", "backfill"):
-            up_seq = up_seq.bfill()
-            down_seq = down_seq.bfill()
-        else:
-            raise ValueError(f"Unsupported fill_method: {_fm!r}")
+        up_seq = apply_fill_method(up_seq, kwargs["fill_method"])
+        down_seq = apply_fill_method(down_seq, kwargs["fill_method"])
 
     # Name & Category
     up_seq.name = f"TD_SEQ_UPa" if show_all else f"TD_SEQ_UP"
