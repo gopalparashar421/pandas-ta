@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def bop(
     open_: Series, high: Series, low: Series, close: Series,
     scalar: IntFloat = None, talib: bool = None,

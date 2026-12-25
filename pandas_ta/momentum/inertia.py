@@ -13,9 +13,11 @@ from pandas_ta.utils import (
     v_series
 )
 from pandas_ta.volatility import rvi
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def inertia(
     close: Series, high: Series = None, low: Series = None,
     length: Int = None, rvi_length: Int = None, scalar: IntFloat = None,

@@ -13,8 +13,10 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("momentum")
 def smc(
     open_: Series, high: Series, low: Series, close: Series,
     abr_length: Int = None, close_length: Int = None, vol_length: Int = None,

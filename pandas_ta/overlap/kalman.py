@@ -1,6 +1,7 @@
 from numpy import zeros
 from pandas import Series
 from numba import jit
+from pandas_ta.registry import register_indicator
 
 @jit(nopython=True, fastmath=True)
 def kalman_filter(data, process_noise=1e-4, measurement_noise=1e-2):
@@ -43,6 +44,7 @@ def _noise_from_tick_size(tick_size):
     return process_noise, measurement_noise
 
 
+@register_indicator("overlap")
 def kfma(close, process_noise=None, measurement_noise=None, tick_size=None, **kwargs):
     """Kalman Filtered Moving Average.
 

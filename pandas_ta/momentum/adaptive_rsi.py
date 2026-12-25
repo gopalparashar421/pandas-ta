@@ -8,6 +8,7 @@ from pandas_ta.utils import (
 )
 
 from pandas_ta.utils._core import non_zero_range
+from pandas_ta.registry import register_indicator
 
 @njit
 def _adaptive_ma_numba(
@@ -95,6 +96,7 @@ def _adaptive_ma(source, sc, length=1):
 
     return Series(result, index=source.index)
 
+@register_indicator("momentum")
 def adaptive_rsi(
     close,
     length=14,

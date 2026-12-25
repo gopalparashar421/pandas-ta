@@ -3,9 +3,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_talib
 from .smma import smma
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def alligator(
     close: Series, jaw: Int = None, teeth: Int = None, lips: Int = None,
     talib: bool = None, offset: Int = None, **kwargs: DictLike

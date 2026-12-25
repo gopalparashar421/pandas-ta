@@ -3,8 +3,10 @@
 from numpy import where as npWhere
 from pandas import DataFrame, Series
 from pandas_ta.utils import get_offset, verify_series
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("momentum")
 def td_seq(close, asint=None, offset=None, **kwargs):
     """Indicator: Tom Demark Sequential (TD_SEQ)"""
     # Validate arguments

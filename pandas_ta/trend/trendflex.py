@@ -4,6 +4,7 @@ from numpy import cos, exp, nan, sqrt, zeros_like
 from pandas import Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
@@ -36,6 +37,7 @@ def nb_trendflex(x, n, k, alpha, pi, sqrt2):
     return result
 
 
+@register_indicator("trend")
 def trendflex(
     close: Series, length: Int = None,
     smooth: Int = None, alpha: IntFloat = None,

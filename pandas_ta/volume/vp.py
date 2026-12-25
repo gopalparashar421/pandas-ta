@@ -4,9 +4,11 @@ from numpy import array_split, mean, sum
 from pandas import DataFrame, Series, concat, cut
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import signed_series, v_bool, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume", in_study=False)
 def vp(
     close: Series, volume: Series,
     width: Int = None, sort: bool = None,

@@ -4,9 +4,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.overlap import ema
 from pandas_ta.utils import non_zero_range, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def massi(
     high: Series, low: Series, fast: Int = None, slow: Int = None,
     offset: Int = None, **kwargs: DictLike

@@ -11,6 +11,7 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 @njit(cache=True)
@@ -29,6 +30,7 @@ def nb_pvi(np_close, np_volume, initial):
 
 
 
+@register_indicator("volume")
 def pvi(
     close: Series, volume: Series, length: Int = None, initial: Int = None,
     mamode: str = None, overlay: bool = None, offset: Int = None,

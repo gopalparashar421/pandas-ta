@@ -3,9 +3,11 @@ from pandas import DataFrame, RangeIndex, Timedelta, Series, date_range
 from pandas_ta._typing import DictLike, Int, Tuple
 from pandas_ta.utils import v_offset, v_pos_default, v_series
 from .midprice import midprice
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def ichimoku(
     high: Series, low: Series, close: Series,
     tenkan: Int = None, kijun: Int = None, senkou: Int = None,

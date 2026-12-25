@@ -3,9 +3,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.overlap import sma
 from pandas_ta.utils import v_bool, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def dpo(
     close: Series, length: Int = None, centered: bool = True,
     offset: Int = None, **kwargs: DictLike

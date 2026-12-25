@@ -5,6 +5,7 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.maps import Imports
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_talib
+from pandas_ta.registry import register_indicator
 
 
 
@@ -93,6 +94,7 @@ def nb_mama(x, fastlimit, slowlimit, prenan):
     return mama, fama
 
 
+@register_indicator("overlap")
 def mama(
     close: Series, fastlimit: IntFloat = None, slowlimit: IntFloat = None,
     prenan: Int = None, talib: bool = None,

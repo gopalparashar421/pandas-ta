@@ -9,6 +9,7 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -56,6 +57,7 @@ def schaff_tc(close: Series, seed: Series, tc_length: int, factor: IntFloat):
     return pff_series, pf_series
 
 
+@register_indicator("momentum")
 def stc(
     close: Series, tc_length: Int = None,
     fast: Int = None, slow: Int = None, factor: IntFloat = None,

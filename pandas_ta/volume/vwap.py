@@ -4,9 +4,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int, List
 from pandas_ta.overlap import hlc3
 from pandas_ta.utils import v_datetime_ordered, v_list, v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def vwap(
     high: Series, low: Series, close: Series, volume: Series,
     anchor: str = None, bands: List = None,

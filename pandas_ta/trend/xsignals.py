@@ -4,8 +4,10 @@ from pandas import DataFrame
 from .tsignals import tsignals
 from pandas_ta.utils._signals import cross_value
 from pandas_ta.utils import get_offset, verify_series
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("trend", in_study=False)
 def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, trend_reset:int=0, trade_offset:int=None, offset:int=None, **kwargs):
     """Indicator: Cross Signals"""
     # Validate Arguments

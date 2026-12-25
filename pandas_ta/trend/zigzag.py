@@ -9,6 +9,7 @@ from pandas_ta.utils import (
     v_pos_default,
     v_series,
 )
+from pandas_ta.registry import register_indicator
 
 
 # Find high and low pivots using a centered rolling window.
@@ -226,6 +227,7 @@ def nb_map_zz(idx, swing, value, deviation, n):
 
 
 
+@register_indicator("trend")
 def zigzag(
     high: Series, low: Series, close: Series = None,
     legs: int = None, deviation: IntFloat = None, backtest: bool = None,

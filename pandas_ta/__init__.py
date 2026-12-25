@@ -39,6 +39,7 @@ from pandas_ta.custom import create_dir, import_dir
 
 # Enable "ta" DataFrame Extension
 from pandas_ta.core import AnalysisIndicators
+from pandas_ta.registry import INDICATOR_REGISTRY, register_indicator
 
 __all__ = [
     # "name",
@@ -48,6 +49,8 @@ __all__ = [
     "RATE",
     "Category",
     "Imports",
+    "INDICATOR_REGISTRY",
+    "register_indicator",
     "ma",
     "create_dir",
     "import_dir",

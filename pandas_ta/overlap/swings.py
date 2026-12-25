@@ -1,7 +1,9 @@
 from pandas import Series, DataFrame
+from pandas_ta.registry import register_indicator
 
 # Add BoS and CHoCh logic using price
 
+@register_indicator("overlap", in_study=False)
 def swings(df, internal_shift_mode="High/Low", lookback=1000):
     """
     Detects Swing Highs (HH/LH) and Lows (LL/HL) based on price structure

@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_series,
     zero
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def tsv(
     close: Series, volume: Series,
     length: Int = None, signal: Int = None,

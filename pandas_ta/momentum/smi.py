@@ -4,9 +4,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_offset, v_pos_default, v_scalar, v_series
 from .tsi import tsi
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def smi(
     close: Series, fast: Int = None, slow: Int = None,
     signal: Int = None, scalar: IntFloat = None,

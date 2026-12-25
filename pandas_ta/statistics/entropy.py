@@ -3,9 +3,11 @@ from numpy import log
 from pandas import Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("statistics")
 def entropy(
     close: Series, length: Int = None, base: IntFloat = None,
     offset: Int = None, **kwargs: DictLike

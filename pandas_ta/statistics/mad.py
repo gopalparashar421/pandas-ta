@@ -3,6 +3,7 @@ from numpy import fabs
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
@@ -11,6 +12,7 @@ def _mad(series: Series):
     return fabs(series - series.mean()).mean()
 
 
+@register_indicator("statistics")
 def mad(
     close: Series, length: Int = None,
     offset: Int = None, **kwargs: DictLike

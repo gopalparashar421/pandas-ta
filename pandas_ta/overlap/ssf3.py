@@ -4,6 +4,7 @@ from numpy import copy, cos, exp
 from pandas import Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
@@ -29,6 +30,7 @@ def nb_ssf3(x, n, pi, sqrt3):
     return result
 
 
+@register_indicator("overlap")
 def ssf3(
     close: Series, length: Int = None,
     pi: IntFloat = None, sqrt3: IntFloat = None,

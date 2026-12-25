@@ -14,9 +14,11 @@ from pandas_ta.utils import (
     v_talib
 )
 from .true_range import true_range
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def atr(
     high: Series, low: Series, close: Series, length: Int = None,
     mamode: str = None, talib: bool = None,

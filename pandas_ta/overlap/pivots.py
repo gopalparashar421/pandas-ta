@@ -9,6 +9,7 @@ from pandas_ta.utils import (
     v_series,
     v_str
 )
+from pandas_ta.registry import register_indicator
 
 # Support for Pandas v1.4.x and v2.2.x
 td_mapping = {
@@ -124,6 +125,7 @@ def pivot_woodie(open_, high, low):
     return tp, s1, s2, s3, s4, r1, r2, r3, r4
 
 
+@register_indicator("overlap")
 def pivots(
     open_: Series, high: Series,
     low: Series, close: Series,

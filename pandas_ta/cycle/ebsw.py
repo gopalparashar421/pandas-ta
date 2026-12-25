@@ -3,9 +3,11 @@ from numpy import cos, exp, mean, nan, pi, roll, sin, sqrt, zeros
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_bool, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("cycle")
 def ebsw(
     close: Series, length: Int = None, bars: Int = None,
     initial_version: bool = None,

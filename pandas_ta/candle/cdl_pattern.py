@@ -4,6 +4,7 @@ from pandas_ta._typing import DictLike, Int, IntFloat, List
 from pandas_ta.maps import Imports
 from pandas_ta.utils import v_offset, v_scalar, v_series
 from pandas_ta.candle import cdl_doji, cdl_inside
+from pandas_ta.registry import register_indicator
 
 
 
@@ -25,6 +26,7 @@ ALL_PATTERNS = [
 ]
 
 
+@register_indicator("candle")
 def cdl_pattern(
     open_: Series, high: Series, low: Series, close: Series,
     name: str | List[str] = "all",

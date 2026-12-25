@@ -3,9 +3,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.momentum import roc
 from pandas_ta.utils import signed_series, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def nvi(
     close: Series, volume: Series, length: Int = None, initial: Int = None,
     offset: Int = None, **kwargs: DictLike

@@ -14,6 +14,7 @@ from pandas_ta.utils import (
     v_talib
 )
 from pandas_ta.volatility import atr
+from pandas_ta.registry import register_indicator
 
 
 
@@ -48,6 +49,7 @@ def nb_atrts(x, ma, atr_, length, ma_length):
     return result, long, short
 
 
+@register_indicator("volatility")
 def atrts(
     high: Series, low: Series, close: Series, length: Int = None,
     ma_length: Int = None, k: IntFloat = None,

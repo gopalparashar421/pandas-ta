@@ -4,6 +4,7 @@ from numpy import float64, zeros_like
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_str
+from pandas_ta.registry import register_indicator
 
 
 
@@ -35,6 +36,7 @@ def nb_linear_decay(x, n):
     return result
 
 
+@register_indicator("trend")
 def decay(
     close: Series, length: Int = None, mode: str = None,
     offset: Int = None, **kwargs: DictLike

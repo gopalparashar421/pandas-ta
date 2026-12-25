@@ -5,9 +5,11 @@ from pandas_ta.ma import ma
 from pandas_ta.utils import v_mamode, v_offset, v_pos_default, v_series
 from .long_run import long_run
 from .short_run import short_run
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def amat(
     close: Series, fast: Int = None, slow: Int = None,
     lookback: Int = None, mamode: str = None,

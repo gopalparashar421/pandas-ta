@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 from pandas_ta import Imports
 from pandas_ta.utils import get_offset, verify_series
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("overlap")
 def hlcc4(high, low, close, talib=None, offset=None, **kwargs):
     """Indicator: HLC3"""
     # Validate Arguments

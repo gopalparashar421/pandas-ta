@@ -2,9 +2,11 @@
 from pandas import Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def hwma(
     close: Series,
     na: IntFloat = None, nb: IntFloat = None, nc: IntFloat = None,

@@ -14,6 +14,7 @@ from pandas_ta.utils import (
     v_str,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -38,6 +39,7 @@ def nb_alpha(low_atr, high_atr, momo_threshold):
     return result
 
 
+@register_indicator("trend")
 def alphatrend(
     open_: Series, high: Series, low: Series, close: Series,
     volume: Series = None, src: str = None,

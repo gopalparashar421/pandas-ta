@@ -3,9 +3,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.momentum import roc
 from pandas_ta.utils import v_drift, v_offset, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def pvt(
     close: Series, volume: Series, drift: Int = None,
     offset: Int = None, **kwargs: DictLike

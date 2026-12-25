@@ -11,9 +11,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def true_range(
     high: Series, low: Series, close: Series,
     talib: bool = None, prenan: bool = None, drift: Int = None,

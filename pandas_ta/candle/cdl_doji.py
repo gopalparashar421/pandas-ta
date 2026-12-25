@@ -5,9 +5,11 @@ from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import high_low_range, v_percent
 from pandas_ta.utils import real_body, v_offset, v_pos_default
 from pandas_ta.utils import v_bool, v_scalar, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("candle")
 def cdl_doji(
     open_: Series, high: Series, low: Series, close: Series,
     length: Int = None, factor: IntFloat = None,

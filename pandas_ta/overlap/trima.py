@@ -4,9 +4,11 @@ from pandas_ta._typing import DictLike, Int
 from pandas_ta.maps import Imports
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_talib
 from .sma import sma
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def trima(
     close: Series, length: Int = None, talib: bool = None,
     offset: Int = None, **kwargs: DictLike

@@ -13,9 +13,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib,
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def crsi(
     close: Series, rsi_length: Int = None, streak_length: Int = None,
     rank_length: Int = None, scalar: IntFloat = None,

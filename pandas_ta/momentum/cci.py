@@ -5,9 +5,11 @@ from pandas_ta.maps import Imports
 from pandas_ta.overlap import hlc3, sma
 from pandas_ta.statistics import mad
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_talib
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def cci(
     high: Series, low: Series, close: Series, length: Int = None,
     c: IntFloat = None, talib: bool = None,

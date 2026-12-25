@@ -11,6 +11,7 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
@@ -21,6 +22,7 @@ def nb_sma(x, n):
     return nb_prepend(result, n - 1)
 
 
+@register_indicator("overlap")
 def sma(
     close: Series, length: Int = None, talib: bool = None,
     offset: Int = None, **kwargs: DictLike

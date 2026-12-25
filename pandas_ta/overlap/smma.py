@@ -10,9 +10,11 @@ from pandas_ta.utils import (
     v_series,
     v_talib
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def smma(
     close: Series, length: Int = None,
     mamode: str = None, talib: bool = None,

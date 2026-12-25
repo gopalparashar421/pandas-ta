@@ -3,9 +3,11 @@ from numpy import full, nan, zeros
 from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_offset, v_pos_default, v_series, zero
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def psar(
     high: Series, low: Series, close: Series = None,
     af0: IntFloat = None, af: IntFloat = None, max_af: IntFloat = None, tv=False,

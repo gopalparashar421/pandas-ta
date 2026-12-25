@@ -4,9 +4,11 @@ from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.maps import Imports
 from pandas_ta.utils import v_offset, v_pos_default, v_series, v_talib
 from .ema import ema
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def t3(
     close: Series, length: Int = None, a: IntFloat = None, talib: bool = None,
     offset: Int = None, **kwargs: DictLike

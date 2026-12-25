@@ -4,9 +4,11 @@ from numpy import sqrt
 from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int, IntFloat
 from pandas_ta.utils import v_bool, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def hwc(
     close: Series, scalar: IntFloat = None, channels: bool = None,
     na: IntFloat = None, nb: IntFloat = None,

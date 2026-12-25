@@ -12,9 +12,11 @@ from pandas_ta.utils import (
     v_scalar,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def tsi(
     close: Series, fast: Int = None, slow: Int = None,
     signal: Int = None, scalar: IntFloat = None,

@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 from pandas import DataFrame
 from pandas_ta.utils import get_drift, get_offset, verify_series
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("trend", in_study=False)
 def tsignals(trend, asbool=None, trend_reset=0, trade_offset=None, drift=None, offset=None, **kwargs):
     """Indicator: Trend Signals"""
     # Validate Arguments

@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_offset,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def eom(
     high: Series, low: Series, close: Series, volume: Series,
     length: Int = None, divisor: IntFloat= None, drift: Int = None,

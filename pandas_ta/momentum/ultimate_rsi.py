@@ -3,8 +3,10 @@ from pandas import Series, DataFrame, concat
 from pandas_ta.ma import ma
 from pandas_ta.utils import get_offset, v_pos_default, v_str, verify_series, signals
 import numpy as np
+from pandas_ta.registry import register_indicator
 
 
+@register_indicator("momentum")
 def ultimate_rsi(close, length=14, ma_type1="wma", offset=0, **kwargs):
     """Ultimate RSI [LuxAlgo] based on dynamic momentum smoothing.
 

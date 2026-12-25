@@ -3,9 +3,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.statistics import zscore
 from pandas_ta.utils import v_bool, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("candle")
 def cdl_z(
     open_: Series, high: Series, low: Series, close: Series,
     length: Int = None, full: bool = None, ddof: Int = None,

@@ -4,9 +4,11 @@ from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_pos_default, v_series
 from .decreasing import decreasing
 from .increasing import increasing
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("trend")
 def short_run(
     fast: Series, slow: Series, length: Int = None,
     offset: Int = None, **kwargs: DictLike

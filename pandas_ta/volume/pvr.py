@@ -3,9 +3,11 @@ from numpy import nan
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_drift, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volume")
 def pvr(
     close: Series, volume: Series,
     drift: Int = None, **kwargs: DictLike

@@ -9,9 +9,11 @@ from pandas_ta.utils import (
     v_scalar,
     v_series
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def cfo(
     close: Series, length: Int = None,
     scalar: IntFloat = None, drift: Int = None,

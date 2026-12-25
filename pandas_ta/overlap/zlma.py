@@ -23,9 +23,11 @@ from .tema import tema
 from .trima import trima
 from .vidya import vidya
 from .wma import wma
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def zlma(
     close: Series, length: Int = None, mamode: str = None,
     offset: Int = None, **kwargs: DictLike

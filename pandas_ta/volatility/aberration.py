@@ -4,9 +4,11 @@ from pandas_ta._typing import DictLike, Int
 from pandas_ta.overlap import hlc3, sma
 from pandas_ta.utils import v_offset, v_pos_default, v_series
 from .atr import atr
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def aberration(
     high: Series, low: Series, close: Series,
     length: Int = None, atr_length: Int = None,

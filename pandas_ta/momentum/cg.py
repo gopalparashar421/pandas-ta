@@ -3,6 +3,7 @@ from numpy import arange, float64
 from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.utils import v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 def _cg_dot(x, w):
@@ -13,6 +14,7 @@ def _cg_dot(x, w):
     return total
 
 
+@register_indicator("momentum")
 def cg(
     close: Series, length: Int = None,
     offset: Int = None, **kwargs: DictLike

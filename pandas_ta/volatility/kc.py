@@ -11,9 +11,11 @@ from pandas_ta.utils import (
     v_series
 )
 from .true_range import true_range
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("volatility")
 def kc(
     high: Series, low: Series, close: Series,
     length: Int = None, scalar: IntFloat = None,

@@ -3,9 +3,11 @@ from pandas import Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.maps import Imports
 from pandas_ta.utils import v_offset, v_series, v_talib
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def hlc3(
     high: Series, low: Series, close: Series, talib: bool = None,
     offset: Int = None, **kwargs: DictLike

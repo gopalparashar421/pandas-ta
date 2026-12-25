@@ -16,9 +16,11 @@ from pandas_ta.utils import (
     v_series
 )
 from pandas_ta.volatility import bbands, kc
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def squeeze_pro(
     high: Series, low: Series, close: Series,
     bb_length: Int = None, bb_std: IntFloat = None,

@@ -8,9 +8,11 @@ from pandas_ta.utils import (
     v_series,
     weights
 )
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("overlap")
 def swma(
     close: Series, length: Int = None,
     offset: Int = None, **kwargs: DictLike

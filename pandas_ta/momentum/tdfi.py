@@ -1,7 +1,9 @@
 from pandas import Series, DataFrame, concat
 from pandas_ta.ma import ma
 from pandas_ta.utils import get_offset, verify_series, signals
+from pandas_ta.registry import register_indicator
 
+@register_indicator("momentum")
 def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_length=13, n_length=3, offset=0, **kwargs):
     close = verify_series(close, length)
     offset = get_offset(offset)

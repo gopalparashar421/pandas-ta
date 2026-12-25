@@ -4,9 +4,11 @@ from pandas import DataFrame, Series
 from pandas_ta._typing import DictLike, Int
 from pandas_ta.overlap import swma
 from pandas_ta.utils import non_zero_range, v_offset, v_pos_default, v_series
+from pandas_ta.registry import register_indicator
 
 
 
+@register_indicator("momentum")
 def rvgi(
     open_: Series, high: Series, low: Series, close: Series,
     length: Int = None, swma_length: Int = None,
