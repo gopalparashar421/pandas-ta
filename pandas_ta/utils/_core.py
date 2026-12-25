@@ -329,8 +329,8 @@ def speed_test(df: DataFrame,
         _this.close()
 
     tdf = DataFrame.from_dict(data)
-    tdf.set_index(_iname, inplace=True)
-    tdf.sort_values(by=sortby, ascending=ascending, inplace=True)
+    tdf = tdf.set_index(_iname)
+    tdf = tdf.sort_values(by=sortby, ascending=ascending)
 
     total_timedf = DataFrame(
         tdf.describe().loc[['min', '50%', 'mean', 'max']]).T

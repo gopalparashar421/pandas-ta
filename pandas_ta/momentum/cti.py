@@ -47,7 +47,7 @@ def cti(
 
     # Fill
     if "fillna" in kwargs:
-        cti.fillna(method=kwargs["fillna"], inplace=True)
+        cti.fillna(kwargs["fillna"], inplace=True)
 
     # Name and Category
     cti.name = f"CTI_{length}"

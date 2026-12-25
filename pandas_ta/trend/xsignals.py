@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from numpy import nan as npNaN
+from numpy import nan
 from pandas import DataFrame
 from .tsignals import tsignals
 from pandas_ta.utils._signals import cross_value
@@ -22,8 +22,8 @@ def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, 
     trades = entries + exits
 
     # Modify trades to fill gaps for trends
-    trades.replace({0: npNaN}, inplace=True)
-    trades.interpolate(method="pad", inplace=True)
+    trades.replace({0: nan}, inplace=True)
+    trades = trades.ffill()
     trades.fillna(0, inplace=True)
 
     trends = (trades > 0).astype(int)
@@ -49,7 +49,13 @@ def xsignals(signal, xa, xb, above:bool=True, long:bool=True, asbool:bool=None, 
     if "fillna" in kwargs:
         df.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        df.fillna(method=kwargs["fill_method"], inplace=True)
+        _fm = kwargs["fill_method"]
+        if _fm in ("ffill", "pad"):
+            df = df.ffill()
+        elif _fm in ("bfill", "backfill"):
+            df = df.bfill()
+        else:
+            raise ValueError(f"Unsupported fill_method: {_fm!r}")
 
     # Name & Category
     df.name = f"XS"

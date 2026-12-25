@@ -76,7 +76,7 @@ def cdl_z(
     df = DataFrame(data, index=close.index)
 
     if full:
-        df.fillna(method="backfill", axis=0, inplace=True)
+        df = df.bfill(axis=0)
 
     # Offset
     if offset != 0:

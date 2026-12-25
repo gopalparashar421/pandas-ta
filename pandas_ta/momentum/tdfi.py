@@ -10,8 +10,8 @@ def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_
     close = close * 1000
 
     # Calculate MMAs
-    mma = ma(kind=mma_type, source=close, length=mma_length)
-    smma = ma(kind=smma_type, source=mma, length=smma_length)
+    mma = ma(name=mma_type, source=close, length=mma_length)
+    smma = ma(name=smma_type, source=mma, length=smma_length)
 
     # Calculate Momentum
     impet_mma = mma.diff()
@@ -27,7 +27,13 @@ def tdfi(close, length=13, mma_type="wma", smma_type="wma", mma_length=13, smma_
     if "fillna" in kwargs:
         tdf_norm.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        tdf_norm.fillna(method=kwargs["fill_method"], inplace=True)
+        _fm = kwargs["fill_method"]
+        if _fm in ("ffill", "pad"):
+            tdf_norm = tdf_norm.ffill()
+        elif _fm in ("bfill", "backfill"):
+            tdf_norm = tdf_norm.bfill()
+        else:
+            raise ValueError(f"Unsupported fill_method: {_fm!r}")
 
     # Naming
     tdf_norm.name = f"TDFI_{length}"

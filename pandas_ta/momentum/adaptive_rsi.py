@@ -3,10 +3,9 @@ import numpy as np
 from numba import njit
 from pandas import Series
 from pandas_ta.utils import (
+    v_pos_default,
     verify_series,
 )
-
-import numpy as np
 
 from pandas_ta.utils._core import non_zero_range
 
@@ -111,6 +110,9 @@ def adaptive_rsi(
     # -----------------------------------
     # Validate Inputs
     # -----------------------------------
+    length = v_pos_default(length, 14)
+    fast = v_pos_default(fast, 2)
+    slow = v_pos_default(slow, 30)
     close = verify_series(close, length)
 
     if close is None:
@@ -190,11 +192,13 @@ def adaptive_rsi(
         )
 
     if "fill_method" in kwargs:
-
-        arsi.fillna(
-            method=kwargs["fill_method"],
-            inplace=True
-        )
+        _fm = kwargs["fill_method"]
+        if _fm in ("ffill", "pad"):
+            arsi = arsi.ffill()
+        elif _fm in ("bfill", "backfill"):
+            arsi = arsi.bfill()
+        else:
+            raise ValueError(f"Unsupported fill_method: {_fm!r}")
 
     # -----------------------------------
     # Naming

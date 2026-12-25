@@ -191,5 +191,5 @@ def flux_oscillator(df,
     
     # ===== Cleanup =====
     del dyn_trend, dyn_volatility, dyn_mom, regime_strength, regime_direction
-    df.dropna(inplace=True)
+    df = df.dropna()
     return df

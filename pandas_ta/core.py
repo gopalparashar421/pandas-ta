@@ -8,13 +8,10 @@ from numpy import log, log10, ndarray
 from pandas.api.extensions import register_dataframe_accessor
 from pandas.errors import PerformanceWarning
 from pandas import DataFrame, Series
-from pandas import options as pd_options
 from tqdm import tqdm
 
 from pandas_ta._typing import * # noqa: F403
 from pandas_ta import *  # noqa: F403
-# Recommended moving forward to Pandas 3
-pd_options.mode.copy_on_write = True
 
 
 
@@ -235,7 +232,6 @@ class AnalysisIndicators(object):
         df = self._df
         if isinstance(result, DataFrame):
             simplefilter(action="ignore", category=PerformanceWarning)
-            pd_options.mode.chained_assignment = None
 
             # Rename the columns if kwargs["col_names"]
             if "col_names" in kwargs and isinstance(kwargs["col_names"], tuple):
@@ -1207,6 +1203,11 @@ class AnalysisIndicators(object):
         result = ema(close=close, length=length, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
+    def ewma(self, length=None, alpha=None, adjust=None, offset=None, **kwargs):
+        close = self._get_column(kwargs.pop("close", "close"))
+        result = ewma(close=close, length=length, alpha=alpha, adjust=adjust, offset=offset, **kwargs)
+        return self._post_process(result, **kwargs)
+
     def fwma(self, length=None, offset=None, **kwargs):
         close = self._get_column(kwargs.pop("close", "close"))
         result = fwma(close=close, length=length, offset=offset, **kwargs)
@@ -1588,11 +1589,11 @@ class AnalysisIndicators(object):
         result = trendflex(close=close, length=length, smooth=smooth, alpha=alpha, pi=pi, sqrt2=sqrt2, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def tsignals(self, trend=None, asbool=None, trend_reset=None, trend_offset=None, offset=None, **kwargs):
+    def tsignals(self, trend=None, asbool=None, trend_reset=None, trade_offset=None, drift=None, offset=None, **kwargs):
         if trend is None:
             return self._df
         else:
-            result = tsignals(trend, asbool=asbool, trend_offset=trend_offset, trend_reset=trend_reset, offset=offset, **kwargs)
+            result = tsignals(trend, asbool=asbool, trade_offset=trade_offset, trend_reset=trend_reset, drift=drift, offset=offset, **kwargs)
             return self._post_process(result, **kwargs)
 
     def vhf(self, length=None, drift=None, offset=None, **kwargs):
@@ -1607,11 +1608,11 @@ class AnalysisIndicators(object):
         result = vortex(high=high, low=low, close=close, drift=drift, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
-    def xsignals(self, signal=None, xa=None, xb=None, above=None, long=None, asbool=None, trend_reset=None, trend_offset=None, offset=None, **kwargs):
+    def xsignals(self, signal=None, xa=None, xb=None, above=None, long=None, asbool=None, trend_reset=None, trade_offset=None, offset=None, **kwargs):
         if signal is None:
             return self._df
         else:
-            result = xsignals(signal=signal, xa=xa, xb=xb, above=above, long=long, asbool=asbool, trend_offset=trend_offset, trend_reset=trend_reset, offset=offset, **kwargs)
+            result = xsignals(signal=signal, xa=xa, xb=xb, above=above, long=long, asbool=asbool, trade_offset=trade_offset, trend_reset=trend_reset, offset=offset, **kwargs)
             return self._post_process(result, **kwargs)
 
     def zigzag(self, close=None, legs=None, deviation=None, retrace=None, last_extreme=None, offset=None, **kwargs):
@@ -1667,6 +1668,11 @@ class AnalysisIndicators(object):
         high = self._get_column(kwargs.pop("high", "high"))
         low = self._get_column(kwargs.pop("low", "low"))
         result = donchian(high=high, low=low, lower_length=lower_length, upper_length=upper_length, offset=offset, **kwargs)
+        return self._post_process(result, **kwargs)
+
+    def ewma_vol(self, lam=None, scalar=None, offset=None, **kwargs):
+        close = self._get_column(kwargs.pop("close", "close"))
+        result = ewma_vol(close=close, lam=lam, scalar=scalar, offset=offset, **kwargs)
         return self._post_process(result, **kwargs)
 
     def garman_klass(self, co_factor=None, offset=None, **kwargs):

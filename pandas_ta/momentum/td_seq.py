@@ -57,8 +57,15 @@ def td_seq(close, asint=None, offset=None, **kwargs):
         down_seq.fillna(kwargs["fillna"], inplace=True)
 
     if "fill_method" in kwargs:
-        up_seq.fillna(method=kwargs["fill_method"], inplace=True)
-        down_seq.fillna(method=kwargs["fill_method"], inplace=True)
+        _fm = kwargs["fill_method"]
+        if _fm in ("ffill", "pad"):
+            up_seq = up_seq.ffill()
+            down_seq = down_seq.ffill()
+        elif _fm in ("bfill", "backfill"):
+            up_seq = up_seq.bfill()
+            down_seq = down_seq.bfill()
+        else:
+            raise ValueError(f"Unsupported fill_method: {_fm!r}")
 
     # Name & Category
     up_seq.name = f"TD_SEQ_UPa" if show_all else f"TD_SEQ_UP"

@@ -41,7 +41,13 @@ def tsignals(trend, asbool=None, trend_reset=0, trade_offset=None, drift=None, o
     if "fillna" in kwargs:
         df.fillna(kwargs["fillna"], inplace=True)
     if "fill_method" in kwargs:
-        df.fillna(method=kwargs["fill_method"], inplace=True)
+        _fm = kwargs["fill_method"]
+        if _fm in ("ffill", "pad"):
+            df = df.ffill()
+        elif _fm in ("bfill", "backfill"):
+            df = df.bfill()
+        else:
+            raise ValueError(f"Unsupported fill_method: {_fm!r}")
 
     # Name & Category
     df.name = f"TS"
