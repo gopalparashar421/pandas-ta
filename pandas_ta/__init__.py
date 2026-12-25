@@ -55,7 +55,7 @@ __all__ = [
     "CommonStudy",
 ]
 
-__all__ += [
+__all__ += (
     utils_all
     + candle_all
     + cycle_all
@@ -66,4 +66,4 @@ __all__ += [
     + trend_all
     + volatility_all
     + volume_all
-]
+)
