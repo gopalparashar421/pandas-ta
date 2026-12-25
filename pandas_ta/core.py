@@ -65,6 +65,15 @@ class AnalysisIndicators(object):
         self._df = obj
         self._last_run = get_time(self._exchange, to_string=True)
 
+    @classmethod
+    def from_arrow(cls, data) -> DataFrame:
+        """Build a pandas DataFrame from any Arrow PyCapsule-compatible object.
+
+        Uses pandas 3.0's zero-copy ``DataFrame.from_arrow()`` interface for
+        interoperability with Polars, DuckDB, and PyArrow tables.
+        """
+        return DataFrame.from_arrow(data)
+
 
     # DataFrame Behavioral Methods
     def __call__(

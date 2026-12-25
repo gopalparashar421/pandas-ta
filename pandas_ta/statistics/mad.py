@@ -44,7 +44,9 @@ def mad(
     offset = v_offset(offset)
 
     # Calculate
-    mad = close.rolling(length, min_periods=min_periods).apply(_mad, raw=True)
+    mad = close.rolling(length, min_periods=min_periods).apply(
+        _mad, raw=True, engine="numba"
+    )
 
     # Offset
     if offset != 0:

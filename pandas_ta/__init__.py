@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from importlib.metadata import PackageNotFoundError, version
 
-from pandas_ta.maps import EXCHANGE_TZ, RATE, Category, Imports
+from pandas_ta.maps import EXCHANGE_TZ, EXCHANGE_ZONEINFO, RATE, Category, Imports
 from pandas_ta.utils import *
 from pandas_ta.utils import __all__ as utils_all
 
@@ -44,6 +44,7 @@ __all__ = [
     # "name",
     "__version__",
     "EXCHANGE_TZ",
+    "EXCHANGE_ZONEINFO",
     "RATE",
     "Category",
     "Imports",

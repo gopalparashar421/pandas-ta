@@ -77,6 +77,17 @@ EXCHANGE_TZ: Dict[str, IntFloat] = {
     "GENR": 0 # Generated Data
 }
 
+# IANA timezone identifiers (uses stdlib zoneinfo, DST-aware; default in pandas 3.0+)
+EXCHANGE_ZONEINFO: Dict[str, str] = {
+    "NZSX": "Pacific/Auckland", "ASX": "Australia/Sydney",
+    "TSE": "Asia/Tokyo", "HKE": "Asia/Hong_Kong",
+    "SSE": "Asia/Shanghai", "SGX": "Asia/Singapore",
+    "NSE": "Asia/Kolkata", "DIFX": "Asia/Dubai", "RTS": "Europe/Moscow",
+    "JSE": "Africa/Johannesburg", "FWB": "Europe/Berlin", "LSE": "Europe/London",
+    "BMF": "America/Sao_Paulo", "NYSE": "America/New_York",
+    "TSX": "America/Toronto", "GENR": "UTC",
+}
+
 
 RATE: Dict[str, IntFloat] = {
     "DAYS_PER_MONTH": 21,
